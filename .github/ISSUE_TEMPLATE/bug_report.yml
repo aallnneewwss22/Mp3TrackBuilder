@@ -1,0 +1,53 @@
+name: Signaler un problème
+description: Décrire un défaut reproductible
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Décris le problème de façon aussi précise que possible. Ne joins pas de secret, de mot de passe ni de donnée personnelle.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Que s'est-il passé ?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Étapes pour reproduire
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Résultat attendu
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Résultat observé
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de l'application
+      placeholder: "ex. 1.0.0"
+  - type: input
+    id: environment
+    attributes:
+      label: Environnement
+      placeholder: "OS, version Python, etc."
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs ou captures utiles
+      description: Masque toute information sensible avant de partager des logs.

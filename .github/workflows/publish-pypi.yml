@@ -1,0 +1,11 @@
+# PyPI publication disabled
+
+This workflow is intentionally disabled.
+
+GPTpython is currently distributed through GitHub Releases only.
+
+The package build and release process is centralized in:
+
+- `.github/workflows/windows-installer.yml`
+
+Future PyPI publication can be restored here if the project distribution strategy changes.

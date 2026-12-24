@@ -1,0 +1,28 @@
+name: Proposer une évolution
+description: Décrire un besoin ou une amélioration
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Besoin
+      description: Quel problème cherches-tu à résoudre ?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposition
+      description: Décris le comportement ou la solution souhaitée.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives envisagées
+  - type: textarea
+    id: scope
+    attributes:
+      label: Périmètre et conséquences
+      description: Indique les parties de l'application qui seraient concernées.
