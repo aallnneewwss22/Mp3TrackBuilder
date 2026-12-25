@@ -3,7 +3,7 @@
 
 #define AppName "Mp3TrackBuilder"
 #ifndef AppVersion
-#define AppVersion "0.2.0"
+#define AppVersion "0.1.0"
 #endif
 #define Publisher "aallnneewwss22"
 #define AppExeName "Mp3TrackBuilder.exe"
