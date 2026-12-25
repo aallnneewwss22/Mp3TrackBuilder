@@ -102,11 +102,13 @@ class MainWindow(QMainWindow):
             row_layout = self._input_rows.pop()
             layout_index = self._input_rows_layout.indexOf(row_layout)
             self._input_rows_layout.takeAt(layout_index)
+            row_layout.setParent(None)
 
             while row_layout.count():
                 item = row_layout.takeAt(0)
                 widget = item.widget()
                 if widget is not None:
+                    widget.setParent(None)
                     widget.deleteLater()
 
             row_layout.deleteLater()
