@@ -1,3 +1,5 @@
+<!-- Document hérité du modèle GPTpython. Il décrit la création d'autres dépôts à partir du modèle source ; il ne constitue pas une procédure à appliquer au dépôt Mp3TrackBuilder, qui est déjà un projet dérivé autonome. -->
+
 # Créer une application à partir du modèle GPTpython
 
 Ce dépôt est conçu pour servir de point de départ à plusieurs applications Python/Qt. Chaque application dérivée doit ensuite avoir son propre dépôt, son historique, ses tests, ses versions et ses releases.
