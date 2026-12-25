@@ -1,4 +1,4 @@
-# Publication de GPTpython
+# Publication de Mp3TrackBuilder
 
 ## Principe
 
@@ -43,5 +43,5 @@ ou un lancement manuel construit les artefacts sans publier de GitHub Release.
 
 ## PyPI
 
-La publication sur PyPI reste désactivée. GPTpython est distribué via les
+La publication sur PyPI reste désactivée. Mp3TrackBuilder est distribué via les
 assets des GitHub Releases.
