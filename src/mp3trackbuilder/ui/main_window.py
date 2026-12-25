@@ -43,7 +43,6 @@ class MainWindow(QMainWindow):
         self.setMenuBar(loaded_window.menuBar())
         self.setStatusBar(loaded_window.statusBar())
 
-        self._input_container = self.findChild(QWidget, "verticalLayoutIN").parentWidget()
         self._input_rows_layout = self.findChild(QVBoxLayout, "verticalLayoutIN")
         first_input_layout = self.findChild(QHBoxLayout, "horizontalLayout_2")
         spin_box_in = self.findChild(QSpinBox, "spinBox_in")
