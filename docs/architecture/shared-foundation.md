@@ -1,3 +1,5 @@
+<!-- Document d'architecture hérité du dépôt modèle GPTpython. Les références à GPTpython décrivent le projet source et son socle au moment de la création de Mp3TrackBuilder ; elles ne désignent pas le package actuel de cette application. -->
+
 # GPTpython — Définition du socle commun et stratégie de réutilisation
 
 **Document de référence — 23 décembre 2026**
