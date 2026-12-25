@@ -1,6 +1,12 @@
 from dataclasses import replace
 
-from PySide6.QtWidgets import QLineEdit, QPushButton, QSpinBox
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+)
 
 from mp3trackbuilder.config import APP_CONFIG
 from mp3trackbuilder.ui.main_window import MainWindow
@@ -14,11 +20,6 @@ def test_main_window_loads_designer_ui(qtbot):
     assert window.centralWidget() is not None
     assert window.menuBar() is not None
     assert window.statusBar() is not None
-
-    assert window.findChild(QLineEdit, "lineEditIn") is not None
-    assert window.findChild(QLineEdit, "lineEditOut") is not None
-    assert window.findChild(QPushButton, "pushButtonSelIn") is not None
-    assert window.findChild(QPushButton, "pushButtonSelOut") is not None
 
 
 def test_main_window_spin_boxes_have_expected_initial_values_and_ranges(qtbot):
@@ -35,6 +36,46 @@ def test_main_window_spin_boxes_have_expected_initial_values_and_ranges(qtbot):
         assert spin_box.minimum() == 1
         assert spin_box.maximum() == 10
         assert spin_box.value() == 1
+
+
+def test_input_row_count_tracks_input_spin_box(qtbot):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    assert spin_box_in is not None
+
+    spin_box_in.setValue(3)
+
+    for position in range(1, 4):
+        row_layout = window.findChild(
+            QHBoxLayout, f"horizontalLayout_in_{position}"
+        )
+        assert row_layout is not None
+        assert row_layout.count() == 3
+
+        label = window.findChild(QLabel, f"label_in_{position}")
+        line_edit = window.findChild(QLineEdit, f"lineEdit_in_{position}")
+        select_button = window.findChild(
+            QPushButton, f"pushButton_select_in_{position}"
+        )
+
+        assert label is not None
+        assert label.text() == f"Répertoire source {position}"
+        assert line_edit is not None
+        assert line_edit.placeholderText() == (
+            f"Chemin du répertoire source {position}"
+        )
+        assert select_button is not None
+        assert select_button.text() == f"Choisir {position}…"
+
+    spin_box_in.setValue(2)
+    assert window.findChild(QHBoxLayout, "horizontalLayout_in_3") is None
+    assert window.findChild(QHBoxLayout, "horizontalLayout_in_2") is not None
+
+    spin_box_in.setValue(1)
+    assert window.findChild(QHBoxLayout, "horizontalLayout_in_2") is None
+    assert window.findChild(QHBoxLayout, "horizontalLayout_in_1") is not None
 
 
 def test_main_window_uses_custom_application_configuration(qtbot):
