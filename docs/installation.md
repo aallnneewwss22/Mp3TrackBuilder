@@ -1,8 +1,8 @@
-# Installation de GPTpython
+# Installation de Mp3TrackBuilder
 
 ## Objectif
 
-GPTpython est distribué sous forme d'artefacts attachés aux GitHub Releases.
+Mp3TrackBuilder est distribué sous forme d'artefacts attachés aux GitHub Releases.
 
 Cette méthode permet d'installer une version précise sans passer par PyPI.
 
@@ -32,25 +32,25 @@ source .venv/bin/activate
 Depuis la page Releases du dépôt GitHub, télécharger le fichier wheel :
 
 ```
-gptpython-X.Y.Z-py3-none-any.whl
+mp3trackbuilder-X.Y.Z-py3-none-any.whl
 ```
 
-## Installer GPTpython
+## Installer Mp3TrackBuilder
 
 ```bash
-pip install gptpython-X.Y.Z-py3-none-any.whl
+pip install mp3trackbuilder-X.Y.Z-py3-none-any.whl
 ```
 
 ## Vérifier l'installation
 
 ```bash
-python -c "import gptpython; print(gptpython.__version__)"
+python -c "import mp3trackbuilder; print(mp3trackbuilder.__version__)"
 ```
 
 ## Désinstallation
 
 ```bash
-pip uninstall gptpython
+pip uninstall mp3trackbuilder
 ```
 
 ## Cycle de distribution
