@@ -84,9 +84,7 @@ def test_output_row_count_tracks_output_spin_box(qtbot):
     spin_box_out.setValue(3)
 
     for position in range(1, 4):
-        row_layout = window.findChild(
-            QHBoxLayout, f"horizontalLayout_out_{position}"
-        )
+        row_layout = window.findChild(QHBoxLayout, f"horizontalLayout_out_{position}")
         assert row_layout is not None
         assert row_layout.count() == 3
 
@@ -99,10 +97,7 @@ def test_output_row_count_tracks_output_spin_box(qtbot):
         assert label is not None
         assert label.text() == f"Répertoire de sortie {position}"
         assert line_edit is not None
-        assert (
-            line_edit.placeholderText()
-            == f"Chemin du répertoire de sortie {position}"
-        )
+        assert line_edit.placeholderText() == f"Chemin du répertoire de sortie {position}"
         assert select_button is not None
         assert select_button.text() == f"Choisir {position}…"
 
