@@ -1,3 +1,5 @@
+<!-- Document de décisions hérité du dépôt modèle GPTpython. Les références à GPTpython décrivent le contexte historique de conception ; dans Mp3TrackBuilder, l'identité concrète et le package portent désormais le nom Mp3TrackBuilder / mp3trackbuilder. -->
+
 # GPTpython — Décisions et points de vigilance sur la configuration applicative
 
 **Document complémentaire à** [la définition du socle commun](shared-foundation.md)  

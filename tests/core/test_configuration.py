@@ -1,16 +1,16 @@
-from gptpython import __version__
-from gptpython.config import APP_CONFIG
-from gptpython.core.configuration import ApplicationConfig
+from mp3trackbuilder import __version__
+from mp3trackbuilder.config import APP_CONFIG
+from mp3trackbuilder.core.configuration import ApplicationConfig
 
 
-def test_gptpython_configuration_contains_application_identity():
-    assert APP_CONFIG.name == "GPTpython"
-    assert APP_CONFIG.application_id == "com.aallnneewwss22.gptpython"
+def test_mp3trackbuilder_configuration_contains_application_identity():
+    assert APP_CONFIG.name == "Mp3TrackBuilder"
+    assert APP_CONFIG.application_id == "com.aallnneewwss22.mp3trackbuilder"
     assert APP_CONFIG.version == __version__
-    assert APP_CONFIG.window_title == "GPTpython"
+    assert APP_CONFIG.window_title == "Mp3TrackBuilder"
     assert APP_CONFIG.publisher == "aallnneewwss22"
-    assert APP_CONFIG.executable_name == "GPTpython.exe"
-    assert APP_CONFIG.installer_filename == "GPTpython-installer.exe"
+    assert APP_CONFIG.executable_name == "Mp3TrackBuilder.exe"
+    assert APP_CONFIG.installer_filename == "Mp3TrackBuilder-installer.exe"
 
 
 def test_application_configuration_supports_independent_defaults():

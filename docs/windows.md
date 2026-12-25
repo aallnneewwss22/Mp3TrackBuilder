@@ -1,6 +1,6 @@
-# Préparation Windows pour GPTpython
+# Préparation Windows pour Mp3TrackBuilder
 
-Ce guide explique comment préparer un environnement Windows pour utiliser ou développer GPTpython.
+Ce guide explique comment préparer un environnement Windows pour utiliser ou développer Mp3TrackBuilder.
 
 L'installation officielle d'une version publiée se fait depuis une GitHub Release :
 
@@ -9,7 +9,7 @@ L'installation officielle d'une version publiée se fait depuis une GitHub Relea
 ## Prérequis
 
 - Windows 10 ou Windows 11
-- Python 3.11 ou supérieur
+- Python 3.12 ou supérieur
 - Git (recommandé)
 
 Vérifier les installations :
@@ -44,8 +44,8 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 Après avoir cloné le dépôt :
 
 ```powershell
-git clone https://github.com/aallnneewwss22/GPTpython.git
-cd GPTpython
+git clone https://github.com/aallnneewwss22/Mp3TrackBuilder.git
+cd Mp3TrackBuilder
 ```
 
 Installer en mode développement :
@@ -64,13 +64,13 @@ pip install -e ".[dev]"
 ## Premier lancement
 
 ```powershell
-python -m gptpython
+python -m mp3trackbuilder
 ```
 
 ou :
 
 ```powershell
-gptpython
+mp3trackbuilder
 ```
 
 ## Tests

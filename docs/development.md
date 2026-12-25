@@ -3,8 +3,8 @@
 ## Cloner le dépôt
 
 ```powershell
-git clone https://github.com/aallnneewwss22/GPTpython.git
-cd GPTpython
+git clone https://github.com/aallnneewwss22/Mp3TrackBuilder.git
+cd Mp3TrackBuilder
 ```
 
 ## Créer un environnement virtuel

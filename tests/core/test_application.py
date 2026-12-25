@@ -1,4 +1,4 @@
-from gptpython.core import application
+from mp3trackbuilder.core import application
 
 
 class FakeApplication:

@@ -3,16 +3,16 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gptpython"
-version = "0.2.0"
-description = "Application Qt GPTpython"
+name = "mp3trackbuilder"
+version = "0.1.0"
+description = "Application Qt de création de playlists MP3 variées"
 readme = "README.md"
 requires-python = ">=3.12"
 authors = [
     {name = "aallnneewwss22"},
 ]
 license = {file = "LICENSE"}
-keywords = ["python", "qt", "pyside6", "gpt"]
+keywords = ["python", "qt", "pyside6", "mp3", "playlist", "music"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
@@ -25,9 +25,12 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/aallnneewwss22/GPTpython"
-Repository = "https://github.com/aallnneewwss22/GPTpython"
-Issues = "https://github.com/aallnneewwss22/GPTpython/issues"
+Homepage = "https://github.com/aallnneewwss22/Mp3TrackBuilder"
+Repository = "https://github.com/aallnneewwss22/Mp3TrackBuilder"
+Issues = "https://github.com/aallnneewwss22/Mp3TrackBuilder/issues"
+
+[project.scripts]
+mp3trackbuilder = "mp3trackbuilder.main:run"
 
 [project.optional-dependencies]
 dev = [
@@ -41,7 +44,7 @@ dev = [
 ]
 
 [tool.setuptools.package-data]
-"gptpython.ui" = ["*.ui"]
+"mp3trackbuilder.ui" = ["*.ui"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -54,7 +57,7 @@ exclude = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["gptpython"]
+known-first-party = ["mp3trackbuilder"]
 
 [tool.black]
 line-length = 88

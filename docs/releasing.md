@@ -1,4 +1,4 @@
-# Releasing GPTpython
+# Releasing Mp3TrackBuilder
 
 ## Release process
 
@@ -32,7 +32,7 @@ Inno Setup installer.
 After successful construction, a separate job creates or updates one GitHub
 Release and attaches all release files:
 
-- `GPTpython-installer.exe`
+- `Mp3TrackBuilder-installer.exe`
 - Python wheel (`.whl`)
 - Python source distribution (`.tar.gz`)
 
@@ -41,5 +41,5 @@ do not publish a GitHub Release.
 
 ## PyPI
 
-PyPI publication remains intentionally disabled. GPTpython is distributed
+PyPI publication remains intentionally disabled. Mp3TrackBuilder is distributed
 through GitHub Release assets.

@@ -1,4 +1,4 @@
-"""Main window implementation for GPTpython."""
+"""Main window implementation for Mp3TrackBuilder."""
 
 from pathlib import Path
 
@@ -6,8 +6,8 @@ from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QMainWindow
 
-from gptpython.config import APP_CONFIG
-from gptpython.core.configuration import ApplicationConfig
+from mp3trackbuilder.config import APP_CONFIG
+from mp3trackbuilder.core.configuration import ApplicationConfig
 
 
 class MainWindow(QMainWindow):
