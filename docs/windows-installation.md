@@ -47,7 +47,7 @@ python -m PyInstaller --noconfirm --clean packaging/mp3trackbuilder.spec
 Le résultat attendu est `dist/Mp3TrackBuilder.exe`. Compiler ensuite l'installeur :
 
 ```powershell
-iscc /DAppVersion=0.2.0 installer/Mp3TrackBuilder.iss
+iscc /DAppVersion=0.1.0 installer/Mp3TrackBuilder.iss
 ```
 
 Le résultat est généré dans `Output/Mp3TrackBuilder-installer.exe`.
