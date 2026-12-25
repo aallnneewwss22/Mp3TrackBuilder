@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from PySide6.QtWidgets import QLineEdit, QPushButton
+from PySide6.QtWidgets import QLineEdit, QPushButton, QSpinBox
 
 from gptpython.config import APP_CONFIG
 from gptpython.ui.main_window import MainWindow
@@ -15,10 +15,26 @@ def test_main_window_loads_designer_ui(qtbot):
     assert window.menuBar() is not None
     assert window.statusBar() is not None
 
-    assert window.findChild(QLineEdit, "lineEdit1") is not None
-    assert window.findChild(QLineEdit, "lineEdit2") is not None
-    assert window.findChild(QPushButton, "pushButton1") is not None
-    assert window.findChild(QPushButton, "pushButton2") is not None
+    assert window.findChild(QLineEdit, "lineEditIn") is not None
+    assert window.findChild(QLineEdit, "lineEditOut") is not None
+    assert window.findChild(QPushButton, "pushButtonSelIn") is not None
+    assert window.findChild(QPushButton, "pushButtonSelOut") is not None
+
+
+def test_main_window_spin_boxes_have_expected_initial_values_and_ranges(qtbot):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+
+    assert spin_box_in is not None
+    assert spin_box_out is not None
+
+    for spin_box in (spin_box_in, spin_box_out):
+        assert spin_box.minimum() == 1
+        assert spin_box.maximum() == 10
+        assert spin_box.value() == 1
 
 
 def test_main_window_uses_custom_application_configuration(qtbot):
