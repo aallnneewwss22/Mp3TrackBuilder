@@ -2,7 +2,7 @@
 
 ## Objectif
 
-GPTpython est distribué sous Windows sous la forme d'un installeur graphique
+Mp3TrackBuilder est distribué sous Windows sous la forme d'un installeur graphique
 Inno Setup. L'application est préalablement empaquetée par PyInstaller avec son
 interpréteur Python et ses dépendances : l'utilisateur final n'a donc pas besoin
 d'installer Python.
@@ -13,11 +13,11 @@ La distribution cible Windows 10 et Windows 11 en 64 bits.
 
 L'installeur fournit :
 
-- une installation par défaut dans `%ProgramFiles%\\GPTpython` ;
-- l'installation de l'exécutable autonome `GPTpython.exe` ;
+- une installation par défaut dans `%ProgramFiles%\\Mp3TrackBuilder` ;
+- l'installation de l'exécutable autonome `Mp3TrackBuilder.exe` ;
 - un raccourci dans le menu Démarrer ;
 - la création facultative d'un raccourci sur le Bureau ;
-- une proposition de lancement de GPTpython à la fin de l'installation ;
+- une proposition de lancement de Mp3TrackBuilder à la fin de l'installation ;
 - une désinstallation gérée par Inno Setup.
 
 Les fichiers installés par l'application sont supprimés lors de la désinstallation.
@@ -41,16 +41,16 @@ python -m pip install -e ".[dev]"
 Construire l'exécutable autonome à partir de la spécification versionnée :
 
 ```powershell
-python -m PyInstaller --noconfirm --clean packaging/gptpython.spec
+python -m PyInstaller --noconfirm --clean packaging/mp3trackbuilder.spec
 ```
 
-Le résultat attendu est `dist/GPTpython.exe`. Compiler ensuite l'installeur :
+Le résultat attendu est `dist/Mp3TrackBuilder.exe`. Compiler ensuite l'installeur :
 
 ```powershell
-iscc /DAppVersion=0.2.0 installer/GPTpython.iss
+iscc /DAppVersion=0.2.0 installer/Mp3TrackBuilder.iss
 ```
 
-Le résultat est généré dans `Output/GPTpython-installer.exe`.
+Le résultat est généré dans `Output/Mp3TrackBuilder-installer.exe`.
 La version passée à Inno Setup doit correspondre à celle déclarée dans
 `pyproject.toml`.
 
@@ -80,8 +80,8 @@ créent ni ne modifient de GitHub Release. La création des tags reste manuelle.
 
 ## Architecture
 
-- `packaging/gptpython.spec` : définition du bundle PyInstaller ;
-- `installer/GPTpython.iss` : installation, raccourcis et désinstallation Inno Setup ;
+- `packaging/mp3trackbuilder.spec` : définition du bundle PyInstaller ;
+- `installer/Mp3TrackBuilder.iss` : installation, raccourcis et désinstallation Inno Setup ;
 - `.github/workflows/windows-installer.yml` : construction, validation et publication centralisées ;
 - `.github/workflows/package.yml` : contrôle complémentaire du paquet Python sur les pull requests et en lancement manuel.
 
