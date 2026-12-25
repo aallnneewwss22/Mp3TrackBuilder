@@ -29,7 +29,7 @@ jobs:
         run: |
           python -m venv test-env
           test-env/bin/python -m pip install dist/*.whl
-          test-env/bin/python -c "import gptpython"
+          test-env/bin/python -c "import mp3trackbuilder"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
