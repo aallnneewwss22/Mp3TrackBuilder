@@ -4,8 +4,8 @@ from pathlib import Path
 
 project_root = Path(SPECPATH).parent
 src_path = project_root / "src"
-entry_point = src_path / "gptpython" / "__main__.py"
-ui_file = src_path / "gptpython" / "ui" / "main_window.ui"
+entry_point = src_path / "mp3trackbuilder" / "__main__.py"
+ui_file = src_path / "mp3trackbuilder" / "ui" / "main_window.ui"
 
 if not entry_point.exists():
     raise FileNotFoundError(f"PyInstaller entry point not found: {entry_point}")
@@ -17,7 +17,7 @@ a = Analysis(
     [str(entry_point)],
     pathex=[str(src_path)],
     binaries=[],
-    datas=[(str(ui_file), "gptpython/ui")],
+    datas=[(str(ui_file), "mp3trackbuilder/ui")],
     hiddenimports=[
         "PySide6",
         "PySide6.QtUiTools",
@@ -37,7 +37,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="GPTpython",
+    name="Mp3TrackBuilder",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
