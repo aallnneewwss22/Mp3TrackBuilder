@@ -1,6 +1,6 @@
-# GPTpython
+# Mp3TrackBuilder
 
-Projet Python/Qt servant de socle technique réutilisable pour créer des applications de bureau.
+Application Python/Qt destinée à construire des playlists MP3 variées à partir de plusieurs répertoires musicaux.
 
 ## Version
 
@@ -16,7 +16,7 @@ Le socle fournit les mécanismes techniques ; chaque application définit ses fo
 
 ### Installation
 
-GPTpython est distribué via les GitHub Releases.
+Mp3TrackBuilder sera distribué via les GitHub Releases.
 
 Pour installer une version publiée :
 
@@ -33,13 +33,13 @@ par le pipeline GitHub Actions. La documentation technique est disponible dans
 ### Premier lancement
 
 ```powershell
-python -m gptpython
+python -m mp3trackbuilder
 ```
 
 ou :
 
 ```powershell
-gptpython
+mp3trackbuilder
 ```
 
 ## Documentation
