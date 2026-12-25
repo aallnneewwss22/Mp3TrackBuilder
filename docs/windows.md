@@ -9,7 +9,7 @@ L'installation officielle d'une version publiée se fait depuis une GitHub Relea
 ## Prérequis
 
 - Windows 10 ou Windows 11
-- Python 3.11 ou supérieur
+- Python 3.12 ou supérieur
 - Git (recommandé)
 
 Vérifier les installations :
