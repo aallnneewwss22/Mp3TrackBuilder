@@ -29,6 +29,9 @@ Homepage = "https://github.com/aallnneewwss22/Mp3TrackBuilder"
 Repository = "https://github.com/aallnneewwss22/Mp3TrackBuilder"
 Issues = "https://github.com/aallnneewwss22/Mp3TrackBuilder/issues"
 
+[project.scripts]
+mp3trackbuilder = "mp3trackbuilder.main:run"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8",
