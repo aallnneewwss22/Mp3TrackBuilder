@@ -61,10 +61,7 @@ def test_input_row_count_tracks_input_spin_box(qtbot):
         assert label is not None
         assert label.text() == f"Répertoire source {position}"
         assert line_edit is not None
-        assert (
-            line_edit.placeholderText()
-            == f"Chemin du répertoire source {position}"
-        )
+        assert line_edit.placeholderText() == f"Chemin du répertoire source {position}"
         assert select_button is not None
         assert select_button.text() == f"Choisir {position}…"
 
@@ -101,8 +98,7 @@ def test_output_row_count_tracks_output_spin_box(qtbot):
         assert label.text() == f"Répertoire de sortie {position}"
         assert line_edit is not None
         assert (
-            line_edit.placeholderText()
-            == f"Chemin du répertoire de sortie {position}"
+            line_edit.placeholderText() == f"Chemin du répertoire de sortie {position}"
         )
         assert select_button is not None
         assert select_button.text() == f"Choisir {position}…"
