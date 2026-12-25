@@ -1,13 +1,13 @@
 $ErrorActionPreference = "Stop"
 
-$installer = Join-Path $PSScriptRoot "..\..\Output\GPTpython-installer.exe"
-$installDir = Join-Path $env:RUNNER_TEMP "GPTpython-installer-smoke-test"
-$executable = Join-Path $installDir "GPTpython.exe"
+$installer = Join-Path $PSScriptRoot "..\..\Output\Mp3TrackBuilder-installer.exe"
+$installDir = Join-Path $env:RUNNER_TEMP "Mp3TrackBuilder-installer-smoke-test"
+$executable = Join-Path $installDir "Mp3TrackBuilder.exe"
 $uninstaller = Join-Path $installDir "unins000.exe"
-$uninstallLog = Join-Path $env:RUNNER_TEMP "GPTpython-uninstall.log"
+$uninstallLog = Join-Path $env:RUNNER_TEMP "Mp3TrackBuilder-uninstall.log"
 
 function Get-InstalledAppProcesses {
-    @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'GPTpython.exe'" |
+    @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'Mp3TrackBuilder.exe'" |
         Where-Object {
             $_.ExecutablePath -and
             $_.ExecutablePath.Equals($executable, [StringComparison]::OrdinalIgnoreCase)
@@ -19,7 +19,7 @@ function Stop-InstalledAppProcesses {
     do {
         $processes = Get-InstalledAppProcesses
         foreach ($process in $processes) {
-            Write-Host "Stopping GPTpython process $($process.ProcessId) from $($process.ExecutablePath)"
+            Write-Host "Stopping Mp3TrackBuilder process $($process.ProcessId) from $($process.ExecutablePath)"
             Stop-Process -Id $process.ProcessId -Force -ErrorAction SilentlyContinue
         }
         if (@(Get-InstalledAppProcesses).Count -eq 0) { return }
@@ -28,7 +28,7 @@ function Stop-InstalledAppProcesses {
 
     $remaining = Get-InstalledAppProcesses |
         ForEach-Object { "PID=$($_.ProcessId), path=$($_.ExecutablePath)" }
-    throw "GPTpython process(es) did not stop: $($remaining -join '; ')"
+    throw "Mp3TrackBuilder process(es) did not stop: $($remaining -join '; ')"
 }
 
 if (!(Test-Path $installer)) { throw "Installer not found: $installer" }
@@ -36,7 +36,7 @@ if (Test-Path $installDir) { Remove-Item -LiteralPath $installDir -Recurse -Forc
 if (Test-Path $uninstallLog) { Remove-Item -LiteralPath $uninstallLog -Force }
 
 try {
-    Write-Host "Installing GPTpython into $installDir"
+    Write-Host "Installing Mp3TrackBuilder into $installDir"
     $installArgs = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir")
     $installProcess = Start-Process -FilePath $installer -ArgumentList $installArgs -Wait -PassThru
     if ($installProcess.ExitCode -ne 0) { throw "Installer exited with code $($installProcess.ExitCode)." }
@@ -48,15 +48,15 @@ try {
     $appProcess = Start-Process -FilePath $executable -PassThru
     Start-Sleep -Seconds 8
     $appProcess.Refresh()
-    if ($appProcess.HasExited) { throw "GPTpython exited during startup with code $($appProcess.ExitCode)." }
+    if ($appProcess.HasExited) { throw "Mp3TrackBuilder exited during startup with code $($appProcess.ExitCode)." }
     Write-Host "Application remained running after startup."
 }
 finally {
     if (Test-Path $uninstaller) {
-        Write-Host "Stopping all GPTpython processes launched from the test installation"
+        Write-Host "Stopping all Mp3TrackBuilder processes launched from the test installation"
         Stop-InstalledAppProcesses
 
-        Write-Host "Uninstalling GPTpython; diagnostic log: $uninstallLog"
+        Write-Host "Uninstalling Mp3TrackBuilder; diagnostic log: $uninstallLog"
         $uninstallArgs = @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=$uninstallLog")
         $uninstallProcess = Start-Process -FilePath $uninstaller -ArgumentList $uninstallArgs -Wait -PassThru
         if ($uninstallProcess.ExitCode -ne 0) {
