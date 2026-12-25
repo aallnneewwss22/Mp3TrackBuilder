@@ -2,8 +2,8 @@ from dataclasses import replace
 
 from PySide6.QtWidgets import QLineEdit, QPushButton, QSpinBox
 
-from gptpython.config import APP_CONFIG
-from gptpython.ui.main_window import MainWindow
+from mp3trackbuilder.config import APP_CONFIG
+from mp3trackbuilder.ui.main_window import MainWindow
 
 
 def test_main_window_loads_designer_ui(qtbot):
