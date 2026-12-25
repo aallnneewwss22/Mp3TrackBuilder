@@ -38,8 +38,8 @@ jobs:
       - name: Ruff
         run: ruff check .
 
-      - name: Black
-        run: black --check .
+      - name: Black formatting diff
+        run: black --diff --check .
 
       - name: Tests
         env:
