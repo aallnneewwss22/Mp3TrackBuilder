@@ -57,12 +57,12 @@ jobs:
         run: python -m twine check dist/*
 
       - name: Build standalone Windows executable
-        run: python -m PyInstaller --noconfirm --clean packaging/gptpython.spec
+        run: python -m PyInstaller --noconfirm --clean packaging/mp3trackbuilder.spec
 
       - name: Verify standalone executable
         shell: pwsh
         run: |
-          $executable = "dist/GPTpython.exe"
+          $executable = "dist/Mp3TrackBuilder.exe"
           if (!(Test-Path $executable)) {
             throw "PyInstaller did not produce $executable"
           }
@@ -82,12 +82,12 @@ jobs:
             throw "Inno Setup compiler not found at $compiler"
           }
 
-          & $compiler "/DAppVersion=$projectVersion" "installer/GPTpython.iss"
+          & $compiler "/DAppVersion=$projectVersion" "installer/Mp3TrackBuilder.iss"
           if ($LASTEXITCODE -ne 0) {
             exit $LASTEXITCODE
           }
 
-          if (!(Test-Path "Output/GPTpython-installer.exe")) {
+          if (!(Test-Path "Output/Mp3TrackBuilder-installer.exe")) {
             throw "Inno Setup did not produce the expected installer."
           }
 
@@ -98,9 +98,9 @@ jobs:
       - name: Upload release assets
         uses: actions/upload-artifact@v4
         with:
-          name: gptpython-release-assets
+          name: mp3trackbuilder-release-assets
           path: |
-            Output/GPTpython-installer.exe
+            Output/Mp3TrackBuilder-installer.exe
             dist/*.whl
             dist/*.tar.gz
           if-no-files-found: error
@@ -117,12 +117,12 @@ jobs:
       - name: Download release assets
         uses: actions/download-artifact@v4
         with:
-          name: gptpython-release-assets
+          name: mp3trackbuilder-release-assets
 
       - name: Create or update GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            Output/GPTpython-installer.exe
+            Output/Mp3TrackBuilder-installer.exe
             dist/*.whl
             dist/*.tar.gz
