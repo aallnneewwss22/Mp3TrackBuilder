@@ -2,33 +2,21 @@
 
 Application Python/Qt destinée à construire des playlists MP3 variées à partir de plusieurs répertoires musicaux.
 
+## Identité du projet
+
+Mp3TrackBuilder est un dépôt autonome, créé à partir du modèle technique GPTpython. Il possède désormais son propre package Python (mp3trackbuilder), sa configuration, ses tests, son cycle de versionnement et sa distribution. Il n'existe aucune synchronisation automatique avec le dépôt modèle.
+
 ## Version
 
-0.2.0
-
-## Utiliser ce dépôt comme modèle
-
-Ce dépôt peut servir de point de départ à un nouveau projet GitHub. Après création du dépôt dérivé, suivre le [guide de création d'une nouvelle application](docs/creating-new-project.md) pour personnaliser son identité, son interface, son packaging et ses workflows.
-
-Le socle fournit les mécanismes techniques ; chaque application définit ses fonctionnalités et son comportement métier.
+0.1.0
 
 ## Démarrage rapide
 
-### Installation
+### Installation pour le développement
 
-Mp3TrackBuilder sera distribué via les GitHub Releases.
-
-Pour installer une version publiée :
-
-[Installation](docs/installation.md)
-
-Pour les utilisateurs Windows :
-
-[Guide Windows](docs/windows.md)
-
-Un installeur Windows autonome basé sur PyInstaller et Inno Setup est généré
-par le pipeline GitHub Actions. La documentation technique est disponible dans
-[Installation Windows](docs/windows-installation.md).
+```powershell
+python -m pip install -e ".[dev]"
+```
 
 ### Premier lancement
 
@@ -36,32 +24,29 @@ par le pipeline GitHub Actions. La documentation technique est disponible dans
 python -m mp3trackbuilder
 ```
 
-ou :
+ou, après installation :
 
 ```powershell
 mp3trackbuilder
 ```
 
-## Documentation
+## Distribution
 
-- [Créer une application à partir du modèle](docs/creating-new-project.md)
-- [Architecture du socle commun](docs/architecture/shared-foundation.md)
+Les versions publiées seront disponibles dans les GitHub Releases. La construction de l'exécutable Windows et de l'installeur est automatisée par GitHub Actions.
+
 - [Installation](docs/installation.md)
 - [Guide Windows](docs/windows.md)
 - [Installation Windows](docs/windows-installation.md)
-- [Guide de développement](docs/development.md)
+- [Publication d'une version](docs/release.md)
 
 ## Développement
 
-Le projet suit :
-- SemVer
-- Conventional Commits
-- CI/CD GitHub Actions
-- Tests unitaires
-- Pull Requests par fonctionnalité
-
-## Tests
+Le projet utilise SemVer, Conventional Commits, GitHub Actions et des tests automatisés.
 
 ```bash
+ruff check .
+black --check .
 pytest
+python -m build
+twine check dist/*
 ```
