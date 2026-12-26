@@ -113,9 +113,7 @@ class MainWindow(QMainWindow):
         if self._spin_box_fpr is None:
             raise RuntimeError("The files-per-output-directory spin box is missing.")
 
-        self._restore_spin_box(
-            self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY
-        )
+        self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
         self._restore_directory_paths(self._input_rows, input_directory_key)
         self._restore_directory_paths(self._output_rows, output_directory_key)
 
