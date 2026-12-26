@@ -263,9 +263,7 @@ def test_main_window_uses_custom_application_configuration(qtbot):
     assert window.windowTitle() == "Configured title"
 
 
-def test_forecast_status_counts_recursive_mp3_files_and_updates_live(
-    qtbot, tmp_path
-):
+def test_forecast_status_counts_recursive_mp3_files_and_updates_live(qtbot, tmp_path):
     window = MainWindow()
     qtbot.addWidget(window)
 
