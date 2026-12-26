@@ -97,10 +97,7 @@ def test_output_row_count_tracks_output_spin_box(qtbot):
         assert label is not None
         assert label.text() == f"Répertoire de sortie {position}"
         assert line_edit is not None
-        assert (
-            line_edit.placeholderText()
-            == f"Chemin du répertoire de sortie {position}"
-        )
+        assert line_edit.placeholderText() == f"Chemin du répertoire de sortie {position}"
         assert select_button is not None
         assert select_button.text() == f"Choisir {position}…"
 
@@ -264,9 +261,7 @@ def test_main_window_uses_custom_application_configuration(qtbot):
     assert window.windowTitle() == "Configured title"
 
 
-def test_forecast_status_counts_recursive_mp3_files_and_updates_live(
-    qtbot, tmp_path
-):
+def test_forecast_status_counts_recursive_mp3_files_and_updates_live(qtbot, tmp_path):
     window = MainWindow()
     qtbot.addWidget(window)
 
