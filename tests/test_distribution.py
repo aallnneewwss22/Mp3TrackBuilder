@@ -136,3 +136,26 @@ def test_distribution_requires_positive_capacity(tmp_path):
 
     with pytest.raises(DistributionError, match="supérieure à zéro"):
         distribute_mp3_files([source], [output], 0)
+
+
+def test_distribution_reports_copy_errors_and_removes_partial_files(
+    tmp_path, monkeypatch
+):
+    from mp3trackbuilder import distribution
+
+    source = make_source(tmp_path / "source", ["one.mp3"])
+    output = tmp_path / "output"
+    output.mkdir()
+
+    def fail_copy(*args, **kwargs):
+        raise OSError("simulated copy failure")
+
+    monkeypatch.setattr(distribution.shutil, "copyfileobj", fail_copy)
+
+    result = distribute_mp3_files([source], [output], 5)
+
+    assert result.copied_total == 0
+    assert result.excess_total == 0
+    assert result.failed_files == [source / "one.mp3"]
+    assert len(result.copy_errors) == 1
+    assert list(output.iterdir()) == []
