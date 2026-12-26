@@ -378,3 +378,69 @@ def test_forecast_status_bar_has_contrasting_colors(qtbot):
     assert "#263746" in style_sheet
     assert "#ffffff" in style_sheet
     assert "#4c9be8" in style_sheet
+
+
+def test_clean_button_cancels_without_deleting_output_contents(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    output_directory = tmp_path / "output"
+    nested_directory = output_directory / "nested"
+    nested_directory.mkdir(parents=True)
+    output_file = output_directory / "track.mp3"
+    nested_file = nested_directory / "nested.mp3"
+    output_file.write_text("audio")
+    nested_file.write_text("audio")
+    line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    button = window.findChild(QPushButton, "pushButton_clean")
+    assert line_edit is not None
+    assert button is not None
+    line_edit.setText(str(output_directory))
+
+    confirmations = []
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "question",
+        lambda *args: confirmations.append(args) or main_window.QMessageBox.StandardButton.No,
+    )
+
+    button.click()
+
+    assert len(confirmations) == 1
+    assert output_file.exists()
+    assert nested_file.exists()
+
+
+def test_clean_button_removes_output_contents_after_confirmation(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    output_directory = tmp_path / "output"
+    nested_directory = output_directory / "nested"
+    nested_directory.mkdir(parents=True)
+    (output_directory / "track.mp3").write_text("audio")
+    (nested_directory / "nested.mp3").write_text("audio")
+    (output_directory / ".hidden").write_text("hidden")
+    line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    button = window.findChild(QPushButton, "pushButton_clean")
+    assert line_edit is not None
+    assert button is not None
+    line_edit.setText(str(output_directory))
+
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "question",
+        lambda *args: main_window.QMessageBox.StandardButton.Yes,
+    )
+    monkeypatch.setattr(main_window.QMessageBox, "information", lambda *args: None)
+
+    button.click()
+
+    assert output_directory.is_dir()
+    assert list(output_directory.iterdir()) == []
