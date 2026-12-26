@@ -56,12 +56,18 @@ def _validate_directories(
     if not sources:
         raise DistributionError("Aucun répertoire source valide n'est sélectionné.")
     if not outputs:
-        raise DistributionError("Aucun répertoire de destination valide n'est sélectionné.")
+        raise DistributionError(
+            "Aucun répertoire de destination valide n'est sélectionné."
+        )
     if files_per_output <= 0:
-        raise DistributionError("La capacité par répertoire de destination doit être supérieure à zéro.")
+        raise DistributionError(
+            "La capacité par répertoire de destination doit être supérieure à zéro."
+        )
 
     all_directories = sources + outputs
-    normalized = [Path(os.path.normcase(str(path.resolve()))) for path in all_directories]
+    normalized = [
+        Path(os.path.normcase(str(path.resolve()))) for path in all_directories
+    ]
     if len(set(normalized)) != len(normalized):
         raise DistributionError("Un même répertoire est utilisé plusieurs fois.")
 
@@ -111,8 +117,12 @@ def distribute_mp3_files(
     files_per_output_directory: int,
 ) -> DistributionResult:
     """Copy MP3 files round-robin from sources into numbered output folders."""
-    sources = [Path(directory).expanduser().resolve() for directory in source_directories]
-    outputs = [Path(directory).expanduser().resolve() for directory in output_directories]
+    sources = [
+        Path(directory).expanduser().resolve() for directory in source_directories
+    ]
+    outputs = [
+        Path(directory).expanduser().resolve() for directory in output_directories
+    ]
     _validate_directories(sources, outputs, files_per_output_directory)
 
     source_files = [_collect_mp3_files(directory) for directory in sources]
