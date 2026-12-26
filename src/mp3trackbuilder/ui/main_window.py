@@ -39,6 +39,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         super().__init__()
         self._settings_store = settings_store or SettingsStore(config)
+        self._restoring_settings = True
 
         ui_path = Path(__file__).with_name("main_window.ui")
         ui_file = QFile(str(ui_path))
@@ -116,6 +117,7 @@ class MainWindow(QMainWindow):
         self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
         self._restore_directory_paths(self._input_rows, input_directory_key)
         self._restore_directory_paths(self._output_rows, output_directory_key)
+        self._restoring_settings = False
 
         for row_layout in (*self._input_rows, *self._output_rows):
             row_layout.itemAt(1).widget().textChanged.connect(self._save_settings)
@@ -357,6 +359,9 @@ class MainWindow(QMainWindow):
         self._update_forecast_status()
 
     def _save_settings(self, *_args) -> None:
+        if self._restoring_settings:
+            return
+
         spin_box_in = self.findChild(QSpinBox, "spinBox_in")
         spin_box_out = self.findChild(QSpinBox, "spinBox_out")
         if spin_box_in is None or spin_box_out is None:
