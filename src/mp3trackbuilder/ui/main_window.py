@@ -228,7 +228,6 @@ class MainWindow(QMainWindow):
 
         target_line_edit.setText(str(Path(selected_directory).expanduser().resolve()))
 
-
     def _update_forecast_status(self, *_args) -> None:
         total_mp3_files = 0
         for row_layout in self._input_rows:
