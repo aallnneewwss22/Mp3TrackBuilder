@@ -1,6 +1,7 @@
 """Main window implementation for Mp3TrackBuilder."""
 
 import os
+import shutil
 from pathlib import Path
 
 from PySide6.QtCore import QFile, QIODevice
@@ -99,6 +100,12 @@ class MainWindow(QMainWindow):
         spin_box_in.valueChanged.connect(self._update_forecast_status)
         spin_box_out.valueChanged.connect(self._update_forecast_status)
         self._spin_box_fpr.valueChanged.connect(self._update_forecast_status)
+
+        clean_button = self.findChild(QPushButton, "pushButton_clean")
+        if clean_button is None:
+            raise RuntimeError("The output cleanup button is missing.")
+        clean_button.clicked.connect(self._confirm_clean_output_directories)
+
         self._update_forecast_status()
 
     def _configure_input_row(self, row_layout: QHBoxLayout, position: int) -> None:
@@ -241,6 +248,64 @@ class MainWindow(QMainWindow):
 
         target_line_edit.setText(str(Path(selected_directory).expanduser().resolve()))
 
+    def _confirm_clean_output_directories(self) -> None:
+        output_directories = [
+            Path(row_layout.itemAt(1).widget().text()).expanduser()
+            for row_layout in self._output_rows
+            if row_layout.itemAt(1).widget().text().strip()
+            and Path(row_layout.itemAt(1).widget().text()).expanduser().is_dir()
+        ]
+        if not output_directories:
+            QMessageBox.information(
+                self,
+                "Purge des répertoires de sortie",
+                "Aucun répertoire de sortie valide n'est sélectionné.",
+            )
+            return
+
+        answer = QMessageBox.question(
+            self,
+            "Confirmer la purge",
+            (
+                "Cette opération va supprimer définitivement tous les fichiers "
+                "et sous-répertoires contenus dans les "
+                f"{len(output_directories)} répertoires de sortie sélectionnés. "
+                "Les répertoires de sortie eux-mêmes seront conservés. "
+                "Voulez-vous continuer ?"
+            ),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        errors = []
+        for directory in output_directories:
+            try:
+                for child in directory.iterdir():
+                    if child.is_symlink() or not child.is_dir():
+                        child.unlink()
+                    else:
+                        shutil.rmtree(child)
+            except OSError as error:
+                errors.append(f"{directory} : {error}")
+
+        if errors:
+            QMessageBox.warning(
+                self,
+                "Purge incomplète",
+                "Certains éléments n'ont pas pu être supprimés :\n"
+                + "\n".join(errors),
+            )
+            return
+
+        QMessageBox.information(
+            self,
+            "Purge terminée",
+            f"Le contenu des {len(output_directories)} répertoires de sortie "
+            "a été supprimé.",
+        )
+        self._update_forecast_status()
     def _update_forecast_status(self, *_args) -> None:
         total_mp3_files = 0
         input_directory_count = 0
