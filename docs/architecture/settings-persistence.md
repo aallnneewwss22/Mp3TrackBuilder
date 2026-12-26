@@ -71,9 +71,20 @@ L'application reste responsable :
 Le service générique ne connaît ni les widgets Qt ni le cycle de vie de la
 fenêtre principale.
 
-## Périmètre de cette évolution
+## Clés propres à Mp3TrackBuilder
 
-Cette première étape introduit le service générique et ses tests unitaires.
-Elle ne branche pas encore le service sur la fenêtre principale et ne restaure
-ni ne sauvegarde les choix de Mp3TrackBuilder. Cette intégration fera l'objet
-d'une évolution distincte.
+Les clés applicatives sont centralisées dans `mp3trackbuilder.settings_keys`. Elles suivent une hiérarchie lisible :
+
+- `directories/input_count` et `directories/output_count` : nombres de lignes ;
+- `directories/input/{n}` et `directories/output/{n}` : chemins des lignes ;
+- `distribution/files_per_output_directory` : capacité configurée par sortie.
+
+Les chemins sont conservés comme chaînes. À la restauration, les nombres sont convertis en entiers puis appliqués aux widgets, qui imposent leurs limites minimale et maximale. Une valeur numérique illisible est ignorée et la valeur initiale du widget est conservée. Les chemins non vides sont réaffichés même si le répertoire n'existe plus : l'utilisateur peut ainsi identifier et corriger un ancien emplacement.
+
+## Intégration progressive
+
+- **PR10** introduit le service générique `SettingsStore` et sa couverture de tests.
+- **PR11** définit les clés Mp3TrackBuilder et restaure les paramètres au démarrage. La lecture est faite avant la création des lignes dynamiques afin que l'interface soit construite avec le nombre de lignes mémorisé.
+- **PR12** ajoutera l'enregistrement automatique des changements et leur synchronisation avec le stockage.
+
+La fenêtre principale accepte un `SettingsStore` injecté, ce qui permet de tester la restauration avec un fichier INI temporaire sans dépendre des paramètres de l'utilisateur courant.
