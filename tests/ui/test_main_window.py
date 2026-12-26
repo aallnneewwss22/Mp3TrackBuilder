@@ -1,5 +1,6 @@
 from dataclasses import replace
 
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
@@ -9,6 +10,14 @@ from PySide6.QtWidgets import (
 )
 
 from mp3trackbuilder.config import APP_CONFIG
+from mp3trackbuilder.core.settings import SettingsStore
+from mp3trackbuilder.settings_keys import (
+    FILES_PER_OUTPUT_DIRECTORY_KEY,
+    INPUT_COUNT_KEY,
+    OUTPUT_COUNT_KEY,
+    input_directory_key,
+    output_directory_key,
+)
 from mp3trackbuilder.ui.main_window import MainWindow
 
 
@@ -445,3 +454,41 @@ def test_clean_button_removes_output_contents_after_confirmation(
 
     assert output_directory.is_dir()
     assert list(output_directory.iterdir()) == []
+
+
+def test_main_window_restores_saved_settings_and_directory_rows(qtbot, tmp_path):
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(INPUT_COUNT_KEY, 2)
+    settings_store.set_value(OUTPUT_COUNT_KEY, 2)
+    settings_store.set_value(FILES_PER_OUTPUT_DIRECTORY_KEY, 12)
+    settings_store.set_value(input_directory_key(1), "/sources/first")
+    settings_store.set_value(input_directory_key(2), "/sources/second")
+    settings_store.set_value(output_directory_key(1), "/outputs/first")
+    settings_store.set_value(output_directory_key(2), "/outputs/second")
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    assert window.findChild(QSpinBox, "spinBox_in").value() == 2
+    assert window.findChild(QSpinBox, "spinBox_out").value() == 2
+    assert window.findChild(QSpinBox, "spinBox_FPR").value() == 12
+    assert window.findChild(QLineEdit, "lineEdit_in_1").text() == "/sources/first"
+    assert window.findChild(QLineEdit, "lineEdit_in_2").text() == "/sources/second"
+    assert window.findChild(QLineEdit, "lineEdit_out_1").text() == "/outputs/first"
+    assert window.findChild(QLineEdit, "lineEdit_out_2").text() == "/outputs/second"
+
+
+def test_main_window_ignores_invalid_saved_spin_box_values(qtbot, tmp_path):
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(INPUT_COUNT_KEY, "not-a-number")
+    settings_store.set_value(OUTPUT_COUNT_KEY, 20)
+    settings_store.set_value(FILES_PER_OUTPUT_DIRECTORY_KEY, "invalid")
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    assert window.findChild(QSpinBox, "spinBox_in").value() == 1
+    assert window.findChild(QSpinBox, "spinBox_out").value() == 10
+    assert window.findChild(QSpinBox, "spinBox_FPR").value() == 0

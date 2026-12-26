@@ -2,6 +2,7 @@
 
 import os
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QFile, QIODevice
@@ -20,11 +21,24 @@ from PySide6.QtWidgets import (
 
 from mp3trackbuilder.config import APP_CONFIG
 from mp3trackbuilder.core.configuration import ApplicationConfig
+from mp3trackbuilder.core.settings import SettingsStore
+from mp3trackbuilder.settings_keys import (
+    FILES_PER_OUTPUT_DIRECTORY_KEY,
+    INPUT_COUNT_KEY,
+    OUTPUT_COUNT_KEY,
+    input_directory_key,
+    output_directory_key,
+)
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, config: ApplicationConfig = APP_CONFIG) -> None:
+    def __init__(
+        self,
+        config: ApplicationConfig = APP_CONFIG,
+        settings_store: SettingsStore | None = None,
+    ) -> None:
         super().__init__()
+        self._settings_store = settings_store or SettingsStore(config)
 
         ui_path = Path(__file__).with_name("main_window.ui")
         ui_file = QFile(str(ui_path))
@@ -70,6 +84,7 @@ class MainWindow(QMainWindow):
         ):
             raise RuntimeError("The input rows UI is incomplete.")
 
+        self._restore_spin_box(spin_box_in, INPUT_COUNT_KEY)
         first_input_layout.setObjectName("horizontalLayout_in_1")
         self._input_rows: list[QHBoxLayout] = [first_input_layout]
         self._configure_input_row(first_input_layout, 1)
@@ -87,6 +102,7 @@ class MainWindow(QMainWindow):
         ):
             raise RuntimeError("The output rows UI is incomplete.")
 
+        self._restore_spin_box(spin_box_out, OUTPUT_COUNT_KEY)
         first_output_layout.setObjectName("horizontalLayout_out_1")
         self._output_rows: list[QHBoxLayout] = [first_output_layout]
         self._configure_output_row(first_output_layout, 1)
@@ -96,6 +112,10 @@ class MainWindow(QMainWindow):
         self._spin_box_fpr = self.findChild(QSpinBox, "spinBox_FPR")
         if self._spin_box_fpr is None:
             raise RuntimeError("The files-per-output-directory spin box is missing.")
+
+        self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
+        self._restore_directory_paths(self._input_rows, input_directory_key)
+        self._restore_directory_paths(self._output_rows, output_directory_key)
 
         spin_box_in.valueChanged.connect(self._update_forecast_status)
         spin_box_out.valueChanged.connect(self._update_forecast_status)
@@ -107,6 +127,27 @@ class MainWindow(QMainWindow):
         clean_button.clicked.connect(self._confirm_clean_output_directories)
 
         self._update_forecast_status()
+
+    def _restore_spin_box(self, spin_box: QSpinBox, key: str) -> None:
+        stored_value = self._settings_store.value(key)
+        if isinstance(stored_value, bool) or not isinstance(stored_value, (int, str)):
+            return
+        try:
+            restored_value = int(stored_value)
+        except ValueError:
+            return
+        restored_value = max(
+            spin_box.minimum(), min(spin_box.maximum(), restored_value)
+        )
+        spin_box.setValue(restored_value)
+
+    def _restore_directory_paths(
+        self, rows: list[QHBoxLayout], key_factory: Callable[[int], str]
+    ) -> None:
+        for position, row_layout in enumerate(rows, start=1):
+            stored_path = self._settings_store.value(key_factory(position))
+            if isinstance(stored_path, str):
+                row_layout.itemAt(1).widget().setText(stored_path)
 
     def _configure_input_row(self, row_layout: QHBoxLayout, position: int) -> None:
         label = row_layout.itemAt(0).widget()
