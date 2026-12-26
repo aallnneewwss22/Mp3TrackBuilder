@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 from mp3trackbuilder.config import APP_CONFIG
 from mp3trackbuilder.core.configuration import ApplicationConfig
 from mp3trackbuilder.core.settings import SettingsStore
+from mp3trackbuilder.distribution import DistributionError, distribute_mp3_files
 from mp3trackbuilder.settings_keys import (
     FILES_PER_OUTPUT_DIRECTORY_KEY,
     INPUT_COUNT_KEY,
@@ -134,6 +135,11 @@ class MainWindow(QMainWindow):
         if clean_button is None:
             raise RuntimeError("The output cleanup button is missing.")
         clean_button.clicked.connect(self._confirm_clean_output_directories)
+
+        go_button = self.findChild(QPushButton, "pushButton_GO")
+        if go_button is None:
+            raise RuntimeError("The MP3 distribution button is missing.")
+        go_button.clicked.connect(self._execute_distribution)
 
         self._update_forecast_status()
 
@@ -391,6 +397,69 @@ class MainWindow(QMainWindow):
         self._save_settings()
         self._settings_store.sync()
         super().closeEvent(event)
+
+    def _execute_distribution(self) -> None:
+        source_directories = [
+            Path(row_layout.itemAt(1).widget().text()).expanduser()
+            for row_layout in self._input_rows
+            if row_layout.itemAt(1).widget().text().strip()
+        ]
+        output_directories = [
+            Path(row_layout.itemAt(1).widget().text()).expanduser()
+            for row_layout in self._output_rows
+            if row_layout.itemAt(1).widget().text().strip()
+        ]
+
+        try:
+            result = distribute_mp3_files(
+                source_directories,
+                output_directories,
+                self._spin_box_fpr.value(),
+            )
+        except (DistributionError, OSError) as error:
+            QMessageBox.warning(
+                self,
+                "Distribution impossible",
+                str(error),
+            )
+            return
+
+        used_output_count = sum(count > 0 for count in result.output_counts)
+        report = [
+            "BILAN DE LA DISTRIBUTION",
+            "",
+            f"Fichiers copiés au total : {result.copied_total}",
+            f"Fichiers excédentaires non distribués : {result.excess_total}",
+            f"Répertoires de destination utilisés : {used_output_count}",
+            "",
+            "DÉTAIL PAR RÉPERTOIRE SOURCE",
+        ]
+        for source in result.sources:
+            report.append(
+                f"• {source.directory} : {source.copied} prélevé(s) "
+                f"sur {source.available} disponible(s)"
+            )
+
+        if result.exhausted_sources:
+            report.extend(["", "SOURCES ÉPUISÉES AVANT LES AUTRES"])
+            report.extend(f"• {directory}" for directory in result.exhausted_sources)
+
+        if result.failed_files:
+            report.extend(
+                [
+                    "",
+                    f"Fichiers dont la copie a échoué : {len(result.failed_files)}",
+                ]
+            )
+        if result.copy_errors:
+            report.extend(["", "ERREURS DE COPIE"])
+            report.extend(f"• {error}" for error in result.copy_errors)
+
+        message = "\n".join(report)
+        if result.excess_total or result.copy_errors or result.exhausted_sources:
+            QMessageBox.warning(self, "Bilan de la distribution", message)
+        else:
+            QMessageBox.information(self, "Bilan de la distribution", message)
 
     def _update_forecast_status(self, *_args) -> None:
         total_mp3_files = 0
