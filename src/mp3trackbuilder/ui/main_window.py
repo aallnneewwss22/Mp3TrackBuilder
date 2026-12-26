@@ -40,6 +40,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         super().__init__()
         self._settings_store = settings_store or SettingsStore(config)
+        self._restoring_settings = True
 
         ui_path = Path(__file__).with_name("main_window.ui")
         ui_file = QFile(str(ui_path))
@@ -117,6 +118,14 @@ class MainWindow(QMainWindow):
         self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
         self._restore_directory_paths(self._input_rows, input_directory_key)
         self._restore_directory_paths(self._output_rows, output_directory_key)
+        self._restoring_settings = False
+
+        for row_layout in (*self._input_rows, *self._output_rows):
+            row_layout.itemAt(1).widget().textChanged.connect(self._save_settings)
+
+        spin_box_in.valueChanged.connect(self._save_settings)
+        spin_box_out.valueChanged.connect(self._save_settings)
+        self._spin_box_fpr.valueChanged.connect(self._save_settings)
 
         spin_box_in.valueChanged.connect(self._update_forecast_status)
         spin_box_out.valueChanged.connect(self._update_forecast_status)
@@ -183,6 +192,7 @@ class MainWindow(QMainWindow):
         row_layout.addWidget(line_edit, 1)
         row_layout.addWidget(select_button)
         self._configure_input_row(row_layout, position)
+        line_edit.textChanged.connect(self._save_settings)
         return row_layout
 
     def _sync_input_rows(self, requested_count: int) -> None:
@@ -236,6 +246,7 @@ class MainWindow(QMainWindow):
         row_layout.addWidget(line_edit, 1)
         row_layout.addWidget(select_button)
         self._configure_output_row(row_layout, position)
+        line_edit.textChanged.connect(self._save_settings)
         return row_layout
 
     def _sync_output_rows(self, requested_count: int) -> None:
@@ -353,6 +364,40 @@ class MainWindow(QMainWindow):
         )
         self._update_forecast_status()
 
+    def _save_settings(self, *_args) -> None:
+        if self._restoring_settings:
+            return
+
+        spin_box_in = self.findChild(QSpinBox, "spinBox_in")
+        spin_box_out = self.findChild(QSpinBox, "spinBox_out")
+        if spin_box_in is None or spin_box_out is None:
+            return
+
+        self._settings_store.set_value(INPUT_COUNT_KEY, len(self._input_rows))
+        self._settings_store.set_value(OUTPUT_COUNT_KEY, len(self._output_rows))
+        self._settings_store.set_value(
+            FILES_PER_OUTPUT_DIRECTORY_KEY, self._spin_box_fpr.value()
+        )
+
+        for position, row_layout in enumerate(self._input_rows, start=1):
+            self._settings_store.set_value(
+                input_directory_key(position), row_layout.itemAt(1).widget().text()
+            )
+        for position, row_layout in enumerate(self._output_rows, start=1):
+            self._settings_store.set_value(
+                output_directory_key(position), row_layout.itemAt(1).widget().text()
+            )
+
+        for position in range(len(self._input_rows) + 1, spin_box_in.maximum() + 1):
+            self._settings_store.remove(input_directory_key(position))
+        for position in range(len(self._output_rows) + 1, spin_box_out.maximum() + 1):
+            self._settings_store.remove(output_directory_key(position))
+
+    def closeEvent(self, event) -> None:
+        self._save_settings()
+        self._settings_store.sync()
+        super().closeEvent(event)
+
     def _execute_distribution(self) -> None:
         source_directories = [
             Path(row_layout.itemAt(1).widget().text()).expanduser()
@@ -410,7 +455,7 @@ class MainWindow(QMainWindow):
             report.extend(["", "ERREURS DE COPIE"])
             report.extend(f"• {error}" for error in result.copy_errors)
 
-        message = "\n".join(report)
+        message = "\\n".join(report)
         if result.excess_total or result.copy_errors or result.exhausted_sources:
             QMessageBox.warning(self, "Bilan de la distribution", message)
         else:
