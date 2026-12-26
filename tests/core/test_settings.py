@@ -69,12 +69,8 @@ def test_settings_store_removes_stored_value_and_restores_default(tmp_path):
 
 
 def test_settings_store_uses_independent_backend_per_application(tmp_path):
-    first_backend = QSettings(
-        str(tmp_path / "first.ini"), QSettings.Format.IniFormat
-    )
-    second_backend = QSettings(
-        str(tmp_path / "second.ini"), QSettings.Format.IniFormat
-    )
+    first_backend = QSettings(str(tmp_path / "first.ini"), QSettings.Format.IniFormat)
+    second_backend = QSettings(str(tmp_path / "second.ini"), QSettings.Format.IniFormat)
     first_store = SettingsStore(make_config(), backend=first_backend)
     second_store = SettingsStore(
         make_config({"shared/key": "second default"}),
