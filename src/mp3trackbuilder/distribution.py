@@ -30,6 +30,7 @@ class DistributionResult:
     excess_total: int = 0
     exhausted_sources: list[Path] = field(default_factory=list)
     copy_errors: list[str] = field(default_factory=list)
+    failed_files: list[Path] = field(default_factory=list)
     output_counts: list[int] = field(default_factory=list)
 
 
@@ -116,6 +117,7 @@ def distribute_mp3_files(
     exhausted_sources: list[Path] = []
     output_counts = [0] * len(outputs)
     copy_errors: list[str] = []
+    failed_files: list[Path] = []
     copied_total = 0
     output_index = 0
 
@@ -154,6 +156,7 @@ def distribute_mp3_files(
                 copy_errors.append(
                     f"{source_file} → {destination_file} : {error}"
                 )
+                failed_files.append(source_file)
                 try:
                     destination_file.unlink(missing_ok=True)
                 except OSError:
@@ -179,5 +182,6 @@ def distribute_mp3_files(
         excess_total=excess_total,
         exhausted_sources=exhausted_sources,
         copy_errors=copy_errors,
+        failed_files=failed_files,
         output_counts=output_counts,
     )
