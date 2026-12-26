@@ -556,6 +556,7 @@ def test_go_button_refuses_all_distribution_when_any_output_is_not_empty(
     window.findChild(QSpinBox, "spinBox_out").setValue(2)
     window.findChild(QLineEdit, "lineEdit_out_1").setText(str(output_one))
     window.findChild(QLineEdit, "lineEdit_out_2").setText(str(output_two))
+    window.findChild(QSpinBox, "spinBox_FPR").setValue(1)
 
     warnings = []
     monkeypatch.setattr(
