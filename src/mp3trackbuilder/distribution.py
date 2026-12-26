@@ -100,10 +100,11 @@ def _copy_without_overwrite(source: Path, destination: Path) -> None:
     """Copy a file while refusing to replace an existing destination file."""
     created_destination = False
     try:
-        with source.open("rb") as source_stream:
-            with destination.open("xb") as destination_stream:
-                created_destination = True
-                shutil.copyfileobj(source_stream, destination_stream)
+        with source.open("rb") as source_stream, destination.open(
+            "xb"
+        ) as destination_stream:
+            created_destination = True
+            shutil.copyfileobj(source_stream, destination_stream)
         shutil.copystat(source, destination)
     except OSError:
         if created_destination:
