@@ -2,6 +2,7 @@
 
 import os
 import shutil
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QFile, QIODevice
@@ -130,18 +131,23 @@ class MainWindow(QMainWindow):
         self._update_forecast_status()
 
     def _restore_spin_box(self, spin_box: QSpinBox, key: str) -> None:
-        stored_value = self._settings_store.value(key, spin_box.value())
-        if isinstance(stored_value, bool):
+        stored_value = self._settings_store.value(key)
+        if isinstance(stored_value, bool) or not isinstance(stored_value, (int, str)):
             return
         try:
             restored_value = int(stored_value)
-        except (TypeError, ValueError):
+        except ValueError:
             return
+        restored_value = max(
+            spin_box.minimum(), min(spin_box.maximum(), restored_value)
+        )
         spin_box.setValue(restored_value)
 
-    def _restore_directory_paths(self, rows, key_factory) -> None:
+    def _restore_directory_paths(
+        self, rows: list[QHBoxLayout], key_factory: Callable[[int], str]
+    ) -> None:
         for position, row_layout in enumerate(rows, start=1):
-            stored_path = self._settings_store.value(key_factory(position), "")
+            stored_path = self._settings_store.value(key_factory(position))
             if isinstance(stored_path, str):
                 row_layout.itemAt(1).widget().setText(stored_path)
 
