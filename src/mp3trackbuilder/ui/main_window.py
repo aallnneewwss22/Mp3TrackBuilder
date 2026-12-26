@@ -44,6 +44,19 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(loaded_window.takeCentralWidget())
         self.setMenuBar(loaded_window.menuBar())
         self.setStatusBar(loaded_window.statusBar())
+        self.statusBar().setStyleSheet(
+            "QStatusBar {"
+            " background-color: #263746;"
+            " color: #ffffff;"
+            " border-top: 2px solid #4c9be8;"
+            " padding: 3px 6px;"
+            "}"
+            "QStatusBar QLabel {"
+            " color: #ffffff;"
+            " font-weight: bold;"
+            "}"
+            "QStatusBar::item { border: none; }"
+        )
 
         self._input_rows_layout = self.findChild(QVBoxLayout, "verticalLayoutIN")
         first_input_layout = self.findChild(QHBoxLayout, "horizontalLayout_2")
@@ -230,6 +243,7 @@ class MainWindow(QMainWindow):
 
     def _update_forecast_status(self, *_args) -> None:
         total_mp3_files = 0
+        input_directory_count = 0
         for row_layout in self._input_rows:
             directory_text = row_layout.itemAt(1).widget().text().strip()
             if not directory_text:
@@ -239,13 +253,19 @@ class MainWindow(QMainWindow):
             if not directory.is_dir():
                 continue
 
+            input_directory_count += 1
             for _current_directory, _subdirectories, filenames in os.walk(directory):
                 total_mp3_files += sum(
                     filename.lower().endswith(".mp3") for filename in filenames
                 )
 
-        input_directory_count = len(self._input_rows)
-        output_directory_count = len(self._output_rows)
+        output_directory_count = sum(
+            bool(
+                (directory_text := row_layout.itemAt(1).widget().text().strip())
+                and Path(directory_text).expanduser().is_dir()
+            )
+            for row_layout in self._output_rows
+        )
         output_capacity = self._spin_box_fpr.value() * output_directory_count
 
         self.statusBar().showMessage(
