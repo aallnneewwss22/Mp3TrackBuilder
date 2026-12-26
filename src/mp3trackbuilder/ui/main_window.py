@@ -44,6 +44,19 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(loaded_window.takeCentralWidget())
         self.setMenuBar(loaded_window.menuBar())
         self.setStatusBar(loaded_window.statusBar())
+        self.statusBar().setStyleSheet(
+            "QStatusBar {"
+            " background-color: #263746;"
+            " color: #ffffff;"
+            " border-top: 2px solid #4c9be8;"
+            " padding: 3px 6px;"
+            "}"
+            "QStatusBar QLabel {"
+            " color: #ffffff;"
+            " font-weight: bold;"
+            "}"
+            "QStatusBar::item { border: none; }"
+        )
 
         self._input_rows_layout = self.findChild(QVBoxLayout, "verticalLayoutIN")
         first_input_layout = self.findChild(QHBoxLayout, "horizontalLayout_2")
@@ -79,6 +92,15 @@ class MainWindow(QMainWindow):
         spin_box_out.valueChanged.connect(self._sync_output_rows)
         self._sync_output_rows(spin_box_out.value())
 
+        self._spin_box_fpr = self.findChild(QSpinBox, "spinBox_FPR")
+        if self._spin_box_fpr is None:
+            raise RuntimeError("The files-per-output-directory spin box is missing.")
+
+        spin_box_in.valueChanged.connect(self._update_forecast_status)
+        spin_box_out.valueChanged.connect(self._update_forecast_status)
+        self._spin_box_fpr.valueChanged.connect(self._update_forecast_status)
+        self._update_forecast_status()
+
     def _configure_input_row(self, row_layout: QHBoxLayout, position: int) -> None:
         label = row_layout.itemAt(0).widget()
         line_edit = row_layout.itemAt(1).widget()
@@ -93,6 +115,7 @@ class MainWindow(QMainWindow):
         select_button.clicked.connect(
             lambda checked=False, target=line_edit: self._select_directory(target)
         )
+        line_edit.textChanged.connect(self._update_forecast_status)
 
     def _create_input_row(self, position: int) -> QHBoxLayout:
         row_layout = QHBoxLayout()
@@ -145,6 +168,7 @@ class MainWindow(QMainWindow):
         select_button.clicked.connect(
             lambda checked=False, target=line_edit: self._select_directory(target)
         )
+        line_edit.textChanged.connect(self._update_forecast_status)
 
     def _create_output_row(self, position: int) -> QHBoxLayout:
         row_layout = QHBoxLayout()
@@ -216,3 +240,36 @@ class MainWindow(QMainWindow):
                 return
 
         target_line_edit.setText(str(Path(selected_directory).expanduser().resolve()))
+
+    def _update_forecast_status(self, *_args) -> None:
+        total_mp3_files = 0
+        input_directory_count = 0
+        for row_layout in self._input_rows:
+            directory_text = row_layout.itemAt(1).widget().text().strip()
+            if not directory_text:
+                continue
+
+            directory = Path(directory_text).expanduser()
+            if not directory.is_dir():
+                continue
+
+            input_directory_count += 1
+            for _current_directory, _subdirectories, filenames in os.walk(directory):
+                total_mp3_files += sum(
+                    filename.lower().endswith(".mp3") for filename in filenames
+                )
+
+        output_directory_count = 0
+        for row_layout in self._output_rows:
+            directory_text = row_layout.itemAt(1).widget().text().strip()
+            if directory_text and Path(directory_text).expanduser().is_dir():
+                output_directory_count += 1
+        output_capacity = self._spin_box_fpr.value() * output_directory_count
+
+        self.statusBar().showMessage(
+            "PREVISION: "
+            f"{input_directory_count} répertoires d'entrée contenant "
+            f"{total_mp3_files} fichiers à répartir dans "
+            f"{output_directory_count} répertoires de sortie pour une capacité de "
+            f"{output_capacity} fichiers"
+        )

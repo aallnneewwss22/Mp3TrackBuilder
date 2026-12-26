@@ -39,7 +39,9 @@ jobs:
         run: ruff check .
 
       - name: Black
-        run: black --check .
+        run: |
+          black --diff .
+          black --check .
 
       - name: Tests
         env:

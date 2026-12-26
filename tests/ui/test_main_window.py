@@ -261,3 +261,120 @@ def test_main_window_uses_custom_application_configuration(qtbot):
     qtbot.addWidget(window)
 
     assert window.windowTitle() == "Configured title"
+
+
+def test_forecast_status_counts_recursive_mp3_files_and_updates_live(qtbot, tmp_path):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    spin_box_fpr = window.findChild(QSpinBox, "spinBox_FPR")
+    assert spin_box_in is not None
+    assert spin_box_out is not None
+    assert spin_box_fpr is not None
+
+    source_one = tmp_path / "source_one"
+    nested = source_one / "nested"
+    nested.mkdir(parents=True)
+    (source_one / "one.mp3").write_text("audio")
+    (nested / "two.MP3").write_text("audio")
+    (nested / "ignored.txt").write_text("not audio")
+
+    source_two = tmp_path / "source_two"
+    source_two.mkdir()
+    (source_two / "three.mp3").write_text("audio")
+
+    output_directories = [tmp_path / f"output_{index}" for index in range(1, 4)]
+    for directory in output_directories:
+        directory.mkdir()
+
+    spin_box_in.setValue(2)
+    first_input = window.findChild(QLineEdit, "lineEdit_in_1")
+    second_input = window.findChild(QLineEdit, "lineEdit_in_2")
+    assert first_input is not None
+    assert second_input is not None
+
+    first_input.setText(str(source_one))
+    second_input.setText(str(source_two))
+    spin_box_out.setValue(3)
+    for index, directory in enumerate(output_directories, start=1):
+        line_edit = window.findChild(QLineEdit, f"lineEdit_out_{index}")
+        assert line_edit is not None
+        line_edit.setText(str(directory))
+    spin_box_fpr.setValue(5)
+
+    assert window.statusBar().currentMessage() == (
+        "PREVISION: 2 répertoires d'entrée contenant 3 fichiers à répartir dans "
+        "3 répertoires de sortie pour une capacité de 15 fichiers"
+    )
+
+    (source_two / "four.mp3").write_text("audio")
+    second_input.setText("")
+    second_input.setText(str(source_two))
+    assert "contenant 4 fichiers" in window.statusBar().currentMessage()
+
+    spin_box_fpr.setValue(7)
+    assert window.statusBar().currentMessage().endswith("capacité de 21 fichiers")
+
+    spin_box_out.setValue(2)
+    assert "dans 2 répertoires de sortie" in window.statusBar().currentMessage()
+    assert window.statusBar().currentMessage().endswith("capacité de 14 fichiers")
+
+
+def test_forecast_status_counts_only_selected_existing_directories(qtbot, tmp_path):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    spin_box_fpr = window.findChild(QSpinBox, "spinBox_FPR")
+    assert spin_box_in is not None
+    assert spin_box_out is not None
+    assert spin_box_fpr is not None
+
+    valid_source = tmp_path / "valid_source"
+    valid_source.mkdir()
+    (valid_source / "track.mp3").write_text("audio")
+
+    valid_output = tmp_path / "valid_output"
+    valid_output.mkdir()
+
+    spin_box_in.setValue(3)
+    spin_box_out.setValue(3)
+    source_one = window.findChild(QLineEdit, "lineEdit_in_1")
+    source_three = window.findChild(QLineEdit, "lineEdit_in_3")
+    output_one = window.findChild(QLineEdit, "lineEdit_out_1")
+    output_three = window.findChild(QLineEdit, "lineEdit_out_3")
+    assert source_one is not None
+    assert source_three is not None
+    assert output_one is not None
+    assert output_three is not None
+
+    source_one.setText(str(valid_source))
+    source_three.setText(str(tmp_path / "missing_source"))
+    output_one.setText(str(valid_output))
+    output_three.setText(str(tmp_path / "missing_output"))
+    spin_box_fpr.setValue(5)
+
+    assert window.statusBar().currentMessage() == (
+        "PREVISION: 1 répertoires d'entrée contenant 1 fichiers à répartir dans "
+        "1 répertoires de sortie pour une capacité de 5 fichiers"
+    )
+
+    source_three.setText(str(valid_source))
+    output_three.setText(str(valid_output))
+    assert "PREVISION: 2 répertoires d'entrée" in window.statusBar().currentMessage()
+    assert "dans 2 répertoires de sortie" in window.statusBar().currentMessage()
+    assert window.statusBar().currentMessage().endswith("capacité de 10 fichiers")
+
+
+def test_forecast_status_bar_has_contrasting_colors(qtbot):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    style_sheet = window.statusBar().styleSheet().lower()
+
+    assert "#263746" in style_sheet
+    assert "#ffffff" in style_sheet
+    assert "#4c9be8" in style_sheet
