@@ -1,0 +1,58 @@
+# Distribution des fichiers MP3
+
+## Déclenchement
+
+Le bouton \`pushButton_GO\` lance la distribution à partir des répertoires
+sources et de destination actuellement affichés dans la fenêtre.
+
+Les champs laissés vides sont ignorés. Tout chemin renseigné doit désigner un
+répertoire existant. Les répertoires sources et destinations doivent être
+distincts et ne pas être imbriqués.
+
+## Préconditions de sécurité
+
+Avant toute copie, le service vérifie l'ensemble des répertoires de destination.
+**Si un seul d'entre eux n'est pas vide, la distribution entière est refusée** :
+aucun fichier n'est copié. Les éléments cachés comptent comme contenu.
+
+Les sources ne sont jamais modifiées. Les fichiers sont copiés, jamais déplacés.
+Une copie refuse l'écrasement d'un fichier existant. La création exclusive
+protège également contre un fichier créé simultanément par un autre processus.
+
+## Règles de distribution
+
+- Les fichiers \`.mp3\` sont recherchés récursivement dans chaque source.
+- L'extension est reconnue sans distinction de casse.
+- Dans chaque source, les fichiers sont triés alphabétiquement par nom, puis
+  par chemin relatif pour départager les noms identiques.
+- Les sources sont parcourues en rotation, dans leur ordre d'affichage.
+- Une source qui n'a plus de fichiers est sautée ; cette situation est
+  conservée pour le bilan.
+- Chaque destination reçoit au maximum la capacité configurée dans
+  \`spinBox_FPR\`.
+- Lorsque cette capacité est atteinte, la distribution continue dans la
+  destination suivante sans réinitialiser la progression des sources.
+- Chaque destination possède sa propre numérotation, commençant à \`001\`.
+  Le nom copié est \`NNN - nom_original.mp3\`.
+
+## Bilan
+
+Le bilan affiche le nombre total de fichiers copiés, le nombre de fichiers
+restés sans distribution faute de capacité, le nombre de destinations utilisées
+et, pour chaque source, le nombre de fichiers copiés par rapport au nombre
+disponible.
+
+Il signale également les sources épuisées avant les autres ainsi que les
+erreurs de copie. Les échecs de copie sont distingués des excédents dus à une
+capacité totale insuffisante.
+
+## Architecture
+
+L'algorithme et ses structures de résultat résident dans
+\`mp3trackbuilder.distribution\`, indépendamment de la fenêtre Qt. La fenêtre
+principale assure la collecte des chemins, le déclenchement et la présentation
+du bilan.
+
+Les tests du service sont dans \`tests/test_distribution.py\`. Les tests
+d'intégration du bouton et de l'interface sont dans
+\`tests/ui/test_main_window.py\`.
