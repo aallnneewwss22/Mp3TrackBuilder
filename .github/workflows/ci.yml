@@ -21,9 +21,9 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            libegl1 \
-            libgl1 \
+          sudo apt-get install -y \\
+            libegl1 \\
+            libgl1 \\
             libxkbcommon-x11-0
 
       - uses: actions/setup-python@v5
@@ -46,4 +46,4 @@ jobs:
       - name: Tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: pytest
+        run: pytest -vv
