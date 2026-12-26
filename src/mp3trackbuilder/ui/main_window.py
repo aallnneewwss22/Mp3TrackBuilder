@@ -306,6 +306,7 @@ class MainWindow(QMainWindow):
             "a été supprimé.",
         )
         self._update_forecast_status()
+
     def _update_forecast_status(self, *_args) -> None:
         total_mp3_files = 0
         input_directory_count = 0
