@@ -177,6 +177,19 @@ def distribute_mp3_files(
         if not made_progress:
             break
 
+    for index, files in enumerate(source_files):
+        has_remaining_other_source = any(
+            positions[other_index] < len(other_files)
+            for other_index, other_files in enumerate(source_files)
+            if other_index != index
+        )
+        if (
+            positions[index] >= len(files)
+            and has_remaining_other_source
+            and progress[index].directory not in exhausted_sources
+        ):
+            exhausted_sources.append(progress[index].directory)
+
     excess_total = sum(
         len(files) - positions[index]
         for index, files in enumerate(source_files)
