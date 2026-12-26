@@ -543,6 +543,7 @@ def test_main_window_saves_changed_settings_and_syncs_on_close(
 
     assert sync_calls == [True]
 
+
 def test_go_button_copies_mp3_files_and_displays_distribution_report(
     qtbot, monkeypatch, tmp_path
 ):
