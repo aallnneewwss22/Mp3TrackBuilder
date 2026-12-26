@@ -259,13 +259,11 @@ class MainWindow(QMainWindow):
                     filename.lower().endswith(".mp3") for filename in filenames
                 )
 
-        output_directory_count = sum(
-            bool(
-                (directory_text := row_layout.itemAt(1).widget().text().strip())
-                and Path(directory_text).expanduser().is_dir()
-            )
-            for row_layout in self._output_rows
-        )
+        output_directory_count = 0
+        for row_layout in self._output_rows:
+            directory_text = row_layout.itemAt(1).widget().text().strip()
+            if directory_text and Path(directory_text).expanduser().is_dir():
+                output_directory_count += 1
         output_capacity = self._spin_box_fpr.value() * output_directory_count
 
         self.statusBar().showMessage(
