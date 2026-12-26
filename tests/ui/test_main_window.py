@@ -1,7 +1,6 @@
 from dataclasses import replace
 
 from PySide6.QtCore import QSettings
-
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
