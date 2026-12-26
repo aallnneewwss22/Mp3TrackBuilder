@@ -92,10 +92,17 @@ def _validate_directories(
 
 def _copy_without_overwrite(source: Path, destination: Path) -> None:
     """Copy a file while refusing to replace an existing destination file."""
-    with source.open("rb") as source_stream:
-        with destination.open("xb") as destination_stream:
-            shutil.copyfileobj(source_stream, destination_stream)
-    shutil.copystat(source, destination)
+    created_destination = False
+    try:
+        with source.open("rb") as source_stream:
+            with destination.open("xb") as destination_stream:
+                created_destination = True
+                shutil.copyfileobj(source_stream, destination_stream)
+        shutil.copystat(source, destination)
+    except OSError:
+        if created_destination:
+            destination.unlink(missing_ok=True)
+        raise
 
 
 def distribute_mp3_files(
@@ -114,7 +121,9 @@ def distribute_mp3_files(
         for directory, files in zip(sources, source_files)
     ]
     positions = [0] * len(sources)
-    exhausted_sources: list[Path] = []
+    exhausted_sources: list[Path] = [
+        item.directory for item in progress if item.available == 0
+    ]
     output_counts = [0] * len(outputs)
     copy_errors: list[str] = []
     failed_files: list[Path] = []
@@ -157,10 +166,6 @@ def distribute_mp3_files(
                     f"{source_file} → {destination_file} : {error}"
                 )
                 failed_files.append(source_file)
-                try:
-                    destination_file.unlink(missing_ok=True)
-                except OSError:
-                    pass
                 continue
 
             progress[source_index].copied += 1
