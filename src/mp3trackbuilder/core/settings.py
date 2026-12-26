@@ -25,9 +25,7 @@ class SettingsStore:
     ) -> None:
         self._defaults: Mapping[str, object] = config.default_settings
         self._settings = (
-            backend
-            if backend is not None
-            else QSettings(config.publisher, config.name)
+            backend if backend is not None else QSettings(config.publisher, config.name)
         )
 
     def value(self, key: str, default: Any = _UNSET) -> Any:
