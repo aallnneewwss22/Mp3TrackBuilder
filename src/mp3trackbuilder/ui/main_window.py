@@ -294,8 +294,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(
                 self,
                 "Purge incomplète",
-                "Certains éléments n'ont pas pu être supprimés :\n"
-                + "\n".join(errors),
+                "Certains éléments n'ont pas pu être supprimés :\n" + "\n".join(errors),
             )
             return
 
