@@ -492,3 +492,120 @@ def test_main_window_ignores_invalid_saved_spin_box_values(qtbot, tmp_path):
     assert window.findChild(QSpinBox, "spinBox_in").value() == 1
     assert window.findChild(QSpinBox, "spinBox_out").value() == 10
     assert window.findChild(QSpinBox, "spinBox_FPR").value() == 0
+
+
+def test_go_button_copies_mp3_files_and_displays_distribution_report(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    source_one = tmp_path / "source_one"
+    source_two = tmp_path / "source_two"
+    output = tmp_path / "output"
+    source_one.mkdir()
+    source_two.mkdir()
+    output.mkdir()
+    (source_one / "rock.mp3").write_text("rock", encoding="utf-8")
+    (source_two / "jazz.mp3").write_text("jazz", encoding="utf-8")
+
+    window.findChild(QLineEdit, "lineEdit_in_1").setText(str(source_one))
+    window.findChild(QSpinBox, "spinBox_in").setValue(2)
+    window.findChild(QLineEdit, "lineEdit_in_2").setText(str(source_two))
+    window.findChild(QLineEdit, "lineEdit_out_1").setText(str(output))
+    window.findChild(QSpinBox, "spinBox_FPR").setValue(2)
+
+    reports = []
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "information",
+        lambda *args: reports.append(args[2]),
+    )
+
+    window.findChild(QPushButton, "pushButton_GO").click()
+
+    assert (output / "001 - rock.mp3").read_text(encoding="utf-8") == "rock"
+    assert (output / "002 - jazz.mp3").read_text(encoding="utf-8") == "jazz"
+    assert len(reports) == 1
+    assert "Fichiers copiés au total : 2" in reports[0]
+    assert "1 prélevé(s) sur 1 disponible(s)" in reports[0]
+
+
+def test_go_button_refuses_all_distribution_when_any_output_is_not_empty(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    source = tmp_path / "source"
+    output_one = tmp_path / "output_one"
+    output_two = tmp_path / "output_two"
+    source.mkdir()
+    output_one.mkdir()
+    output_two.mkdir()
+    source_file = source / "track.mp3"
+    source_file.write_text("audio", encoding="utf-8")
+    existing = output_two / "keep.txt"
+    existing.write_text("keep", encoding="utf-8")
+
+    window.findChild(QLineEdit, "lineEdit_in_1").setText(str(source))
+    window.findChild(QSpinBox, "spinBox_out").setValue(2)
+    window.findChild(QLineEdit, "lineEdit_out_1").setText(str(output_one))
+    window.findChild(QLineEdit, "lineEdit_out_2").setText(str(output_two))
+
+    warnings = []
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "warning",
+        lambda *args: warnings.append(args[2]),
+    )
+
+    window.findChild(QPushButton, "pushButton_GO").click()
+
+    assert source_file.exists()
+    assert list(output_one.iterdir()) == []
+    assert existing.read_text(encoding="utf-8") == "keep"
+    assert len(warnings) == 1
+    assert "n'est pas vide" in warnings[0]
+
+
+def test_go_button_reports_capacity_excess_and_exhausted_sources(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    source_one = tmp_path / "source_one"
+    source_two = tmp_path / "source_two"
+    output = tmp_path / "output"
+    source_one.mkdir()
+    source_two.mkdir()
+    output.mkdir()
+    (source_one / "one.mp3").write_text("one", encoding="utf-8")
+    (source_two / "one.mp3").write_text("one", encoding="utf-8")
+    (source_two / "two.mp3").write_text("two", encoding="utf-8")
+
+    window.findChild(QLineEdit, "lineEdit_in_1").setText(str(source_one))
+    window.findChild(QSpinBox, "spinBox_in").setValue(2)
+    window.findChild(QLineEdit, "lineEdit_in_2").setText(str(source_two))
+    window.findChild(QLineEdit, "lineEdit_out_1").setText(str(output))
+    window.findChild(QSpinBox, "spinBox_FPR").setValue(1)
+
+    warnings = []
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "warning",
+        lambda *args: warnings.append(args[2]),
+    )
+
+    window.findChild(QPushButton, "pushButton_GO").click()
+
+    assert len(warnings) == 1
+    assert "Fichiers copiés au total : 1" in warnings[0]
+    assert "Fichiers excédentaires non distribués : 2" in warnings[0]
