@@ -492,3 +492,53 @@ def test_main_window_ignores_invalid_saved_spin_box_values(qtbot, tmp_path):
     assert window.findChild(QSpinBox, "spinBox_in").value() == 1
     assert window.findChild(QSpinBox, "spinBox_out").value() == 10
     assert window.findChild(QSpinBox, "spinBox_FPR").value() == 0
+
+
+def test_main_window_saves_changed_settings_and_syncs_on_close(
+    qtbot, monkeypatch, tmp_path
+):
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    sync_calls = []
+    monkeypatch.setattr(settings_store, "sync", lambda: sync_calls.append(True))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    spin_box_fpr = window.findChild(QSpinBox, "spinBox_FPR")
+    first_input = window.findChild(QLineEdit, "lineEdit_in_1")
+    first_output = window.findChild(QLineEdit, "lineEdit_out_1")
+    assert spin_box_in is not None
+    assert spin_box_out is not None
+    assert spin_box_fpr is not None
+    assert first_input is not None
+    assert first_output is not None
+
+    spin_box_in.setValue(2)
+    second_input = window.findChild(QLineEdit, "lineEdit_in_2")
+    assert second_input is not None
+    second_input.setText("/sources/second")
+    first_input.setText("/sources/first")
+    spin_box_out.setValue(2)
+    second_output = window.findChild(QLineEdit, "lineEdit_out_2")
+    assert second_output is not None
+    second_output.setText("/outputs/second")
+    first_output.setText("/outputs/first")
+    spin_box_fpr.setValue(15)
+
+    assert backend.value(INPUT_COUNT_KEY) == 2
+    assert backend.value(OUTPUT_COUNT_KEY) == 2
+    assert backend.value(FILES_PER_OUTPUT_DIRECTORY_KEY) == 15
+    assert backend.value(input_directory_key(1)) == "/sources/first"
+    assert backend.value(input_directory_key(2)) == "/sources/second"
+    assert backend.value(output_directory_key(1)) == "/outputs/first"
+    assert backend.value(output_directory_key(2)) == "/outputs/second"
+
+    spin_box_out.setValue(1)
+    assert not backend.contains(output_directory_key(2))
+
+    window.close()
+
+    assert sync_calls == [True]

@@ -85,6 +85,6 @@ Les chemins sont conservés comme chaînes. À la restauration, les nombres sont
 
 - **PR10** introduit le service générique `SettingsStore` et sa couverture de tests.
 - **PR11** définit les clés Mp3TrackBuilder et restaure les paramètres au démarrage. La lecture est faite avant la création des lignes dynamiques afin que l'interface soit construite avec le nombre de lignes mémorisé.
-- **PR12** ajoutera l'enregistrement automatique des changements et leur synchronisation avec le stockage.
+- **PR12** enregistre automatiquement les changements des widgets, supprime les anciennes clés des lignes retirées et synchronise le stockage à la fermeture de la fenêtre.
 
 La fenêtre principale accepte un `SettingsStore` injecté, ce qui permet de tester la restauration avec un fichier INI temporaire sans dépendre des paramètres de l'utilisateur courant.
