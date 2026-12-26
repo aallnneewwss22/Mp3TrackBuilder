@@ -353,7 +353,6 @@ class MainWindow(QMainWindow):
         )
         self._update_forecast_status()
 
-
     def _execute_distribution(self) -> None:
         source_directories = [
             Path(row_layout.itemAt(1).widget().text()).expanduser()
