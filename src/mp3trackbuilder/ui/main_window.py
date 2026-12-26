@@ -380,13 +380,13 @@ class MainWindow(QMainWindow):
             )
             return
 
+        used_output_count = sum(count > 0 for count in result.output_counts)
         report = [
             "BILAN DE LA DISTRIBUTION",
             "",
             f"Fichiers copiés au total : {result.copied_total}",
             f"Fichiers excédentaires non distribués : {result.excess_total}",
-            f"Répertoires de destination utilisés : "
-            f"{sum(count > 0 for count in result.output_counts)}",
+            f"Répertoires de destination utilisés : {used_output_count}",
             "",
             "DÉTAIL PAR RÉPERTOIRE SOURCE",
         ]
