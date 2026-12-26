@@ -401,10 +401,13 @@ def test_clean_button_cancels_without_deleting_output_contents(
     line_edit.setText(str(output_directory))
 
     confirmations = []
+
+    def reject_confirmation(*args):
+        confirmations.append(args)
+        return main_window.QMessageBox.StandardButton.No
+
     monkeypatch.setattr(
-        main_window.QMessageBox,
-        "question",
-        lambda *args: confirmations.append(args) or main_window.QMessageBox.StandardButton.No,
+        main_window.QMessageBox, "question", reject_confirmation
     )
 
     button.click()
