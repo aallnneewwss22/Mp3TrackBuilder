@@ -1,7 +1,7 @@
 """Isolate the default QSettings backend for each UI test."""
 
-from PySide6.QtCore import QSettings
 import pytest
+from PySide6.QtCore import QSettings
 
 from mp3trackbuilder.core.settings import SettingsStore
 from mp3trackbuilder.ui import main_window
