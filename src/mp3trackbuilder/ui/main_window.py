@@ -455,7 +455,7 @@ class MainWindow(QMainWindow):
             report.extend(["", "ERREURS DE COPIE"])
             report.extend(f"• {error}" for error in result.copy_errors)
 
-        message = "\\n".join(report)
+        message = "\n".join(report)
         if result.excess_total or result.copy_errors or result.exhausted_sources:
             QMessageBox.warning(self, "Bilan de la distribution", message)
         else:
