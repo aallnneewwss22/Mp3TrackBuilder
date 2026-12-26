@@ -456,7 +456,6 @@ def test_clean_button_removes_output_contents_after_confirmation(
     assert list(output_directory.iterdir()) == []
 
 
-
 def test_main_window_restores_saved_settings_and_directory_rows(qtbot, tmp_path):
     backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
     settings_store = SettingsStore(APP_CONFIG, backend)
