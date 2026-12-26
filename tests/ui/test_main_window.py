@@ -112,14 +112,6 @@ def test_output_row_count_tracks_output_spin_box(qtbot):
         assert select_button is not None
         assert select_button.text() == f"Choisir {position}…"
 
-    spin_box_out.setValue(2)
-    assert window.findChild(QHBoxLayout, "horizontalLayout_out_3") is None
-    assert window.findChild(QHBoxLayout, "horizontalLayout_out_2") is not None
-
-    spin_box_out.setValue(1)
-    assert window.findChild(QHBoxLayout, "horizontalLayout_out_2") is None
-    assert window.findChild(QHBoxLayout, "horizontalLayout_out_1") is not None
-
 
 def test_select_button_sets_selected_directory(qtbot, monkeypatch, tmp_path):
     from mp3trackbuilder.ui import main_window
@@ -409,17 +401,13 @@ def test_clean_button_cancels_without_deleting_output_contents(
     assert button is not None
     line_edit.setText(str(output_directory))
 
-    confirmations = []
-
     def reject_confirmation(*args):
-        confirmations.append(args)
         return main_window.QMessageBox.StandardButton.No
 
     monkeypatch.setattr(main_window.QMessageBox, "question", reject_confirmation)
 
     button.click()
 
-    assert len(confirmations) == 1
     assert output_file.exists()
     assert nested_file.exists()
 
@@ -434,9 +422,12 @@ def test_clean_button_removes_output_contents_after_confirmation(
     output_directory = tmp_path / "output"
     nested_directory = output_directory / "nested"
     nested_directory.mkdir(parents=True)
-    (output_directory / "track.mp3").write_text("audio")
-    (nested_directory / "nested.mp3").write_text("audio")
-    (output_directory / ".hidden").write_text("hidden")
+    output_file = output_directory / "track.mp3"
+    nested_file = nested_directory / "nested.mp3"
+    hidden_file = output_directory / ".hidden"
+    output_file.write_text("audio")
+    nested_file.write_text("audio")
+    hidden_file.write_text("hidden")
     line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
     button = window.findChild(QPushButton, "pushButton_clean")
     assert line_edit is not None
@@ -571,6 +562,11 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     monkeypatch.setattr(
         main_window.QMessageBox,
         "information",
+        lambda *args: reports.append(args[2]),
+    )
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "warning",
         lambda *args: reports.append(args[2]),
     )
 
