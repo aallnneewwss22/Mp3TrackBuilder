@@ -1,14 +1,17 @@
 """Main window implementation for Mp3TrackBuilder."""
 
+import os
 from pathlib import Path
 
 from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QHBoxLayout,
+    QFileDialog,
     QLabel,
     QLineEdit,
     QMainWindow,
+    QMessageBox,
     QPushButton,
     QSpinBox,
     QVBoxLayout,
@@ -87,24 +90,22 @@ class MainWindow(QMainWindow):
         line_edit.setPlaceholderText(f"Chemin du répertoire source {position}")
         select_button.setObjectName(f"pushButton_select_in_{position}")
         select_button.setText(f"Choisir {position}…")
+        select_button.clicked.connect(
+            lambda checked=False, target=line_edit: self._select_directory(target)
+        )
 
     def _create_input_row(self, position: int) -> QHBoxLayout:
         row_layout = QHBoxLayout()
         row_layout.setObjectName(f"horizontalLayout_in_{position}")
 
         label = QLabel(f"Répertoire source {position}")
-        label.setObjectName(f"label_in_{position}")
-
         line_edit = QLineEdit()
-        line_edit.setObjectName(f"lineEdit_in_{position}")
-        line_edit.setPlaceholderText(f"Chemin du répertoire source {position}")
-
-        select_button = QPushButton(f"Choisir {position}…")
-        select_button.setObjectName(f"pushButton_select_in_{position}")
+        select_button = QPushButton()
 
         row_layout.addWidget(label)
         row_layout.addWidget(line_edit, 1)
         row_layout.addWidget(select_button)
+        self._configure_input_row(row_layout, position)
         return row_layout
 
     def _sync_input_rows(self, requested_count: int) -> None:
@@ -141,24 +142,22 @@ class MainWindow(QMainWindow):
         line_edit.setPlaceholderText(f"Chemin du répertoire de sortie {position}")
         select_button.setObjectName(f"pushButton_select_out_{position}")
         select_button.setText(f"Choisir {position}…")
+        select_button.clicked.connect(
+            lambda checked=False, target=line_edit: self._select_directory(target)
+        )
 
     def _create_output_row(self, position: int) -> QHBoxLayout:
         row_layout = QHBoxLayout()
         row_layout.setObjectName(f"horizontalLayout_out_{position}")
 
         label = QLabel(f"Répertoire de sortie {position}")
-        label.setObjectName(f"label_out_{position}")
-
         line_edit = QLineEdit()
-        line_edit.setObjectName(f"lineEdit_out_{position}")
-        line_edit.setPlaceholderText(f"Chemin du répertoire de sortie {position}")
-
-        select_button = QPushButton(f"Choisir {position}…")
-        select_button.setObjectName(f"pushButton_select_out_{position}")
+        select_button = QPushButton()
 
         row_layout.addWidget(label)
         row_layout.addWidget(line_edit, 1)
         row_layout.addWidget(select_button)
+        self._configure_output_row(row_layout, position)
         return row_layout
 
     def _sync_output_rows(self, requested_count: int) -> None:
@@ -183,3 +182,37 @@ class MainWindow(QMainWindow):
                     widget.deleteLater()
 
             row_layout.deleteLater()
+
+    @staticmethod
+    def _normalized_directory_path(directory: str) -> str:
+        resolved_path = Path(directory).expanduser().resolve()
+        return os.path.normcase(str(resolved_path))
+
+    def _all_directory_line_edits(self) -> list[QLineEdit]:
+        line_edits = []
+        for row_layout in (*self._input_rows, *self._output_rows):
+            line_edits.append(row_layout.itemAt(1).widget())
+        return line_edits
+
+    def _select_directory(self, target_line_edit: QLineEdit) -> None:
+        selected_directory = QFileDialog.getExistingDirectory(
+            self,
+            "Sélectionner un répertoire",
+            target_line_edit.text(),
+        )
+        if not selected_directory:
+            return
+
+        selected_path = self._normalized_directory_path(selected_directory)
+        for line_edit in self._all_directory_line_edits():
+            if line_edit is target_line_edit or not line_edit.text().strip():
+                continue
+            if self._normalized_directory_path(line_edit.text()) == selected_path:
+                QMessageBox.warning(
+                    self,
+                    "Répertoire déjà utilisé",
+                    f"Le répertoire « {selected_directory} » est déjà utilisé.",
+                )
+                return
+
+        target_line_edit.setText(str(Path(selected_directory).expanduser().resolve()))
