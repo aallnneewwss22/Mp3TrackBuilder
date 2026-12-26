@@ -25,9 +25,7 @@ def test_distribution_round_robins_sources_and_numbers_each_output(tmp_path):
     output_one.mkdir()
     output_two.mkdir()
 
-    result = distribute_mp3_files(
-        [source_one, source_two], [output_one, output_two], 2
-    )
+    result = distribute_mp3_files([source_one, source_two], [output_one, output_two], 2)
 
     assert result.copied_total == 4
     assert result.excess_total == 0
