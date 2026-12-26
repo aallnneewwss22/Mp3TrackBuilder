@@ -112,6 +112,149 @@ def test_output_row_count_tracks_output_spin_box(qtbot):
     assert window.findChild(QHBoxLayout, "horizontalLayout_out_1") is not None
 
 
+def test_select_button_sets_selected_directory(qtbot, monkeypatch, tmp_path):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    line_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    button = window.findChild(QPushButton, "pushButton_select_in_1")
+    assert line_edit is not None
+    assert button is not None
+
+    selected_directory = str(tmp_path)
+    monkeypatch.setattr(
+        main_window.QFileDialog,
+        "getExistingDirectory",
+        lambda *args: selected_directory,
+    )
+
+    button.click()
+
+    assert line_edit.text() == str(tmp_path.resolve())
+
+
+def test_select_button_cancel_keeps_existing_directory(qtbot, monkeypatch):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    button = window.findChild(QPushButton, "pushButton_select_out_1")
+    assert line_edit is not None
+    assert button is not None
+    line_edit.setText("/existing/directory")
+
+    monkeypatch.setattr(
+        main_window.QFileDialog,
+        "getExistingDirectory",
+        lambda *args: "",
+    )
+
+    button.click()
+
+    assert line_edit.text() == "/existing/directory"
+
+
+def test_duplicate_directory_is_rejected_across_input_and_output_rows(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    source_line_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    output_line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    output_button = window.findChild(QPushButton, "pushButton_select_out_1")
+    assert spin_box_in is not None
+    assert source_line_edit is not None
+    assert output_line_edit is not None
+    assert output_button is not None
+
+    spin_box_in.setValue(2)
+    source_line_edit.setText(str(tmp_path))
+    output_line_edit.setText("/previous/output")
+
+    warnings = []
+    monkeypatch.setattr(
+        main_window.QFileDialog,
+        "getExistingDirectory",
+        lambda *args: str(tmp_path / "."),
+    )
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "warning",
+        lambda *args: warnings.append(args[2]),
+    )
+
+    output_button.click()
+
+    assert output_line_edit.text() == "/previous/output"
+    assert len(warnings) == 1
+    assert "déjà utilisé" in warnings[0]
+
+
+def test_duplicate_directory_is_rejected_between_output_and_input_rows(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    source_line_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    source_button = window.findChild(QPushButton, "pushButton_select_in_1")
+    output_line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    assert source_line_edit is not None
+    assert source_button is not None
+    assert output_line_edit is not None
+
+    output_line_edit.setText(str(tmp_path))
+    source_line_edit.setText("/previous/source")
+
+    warnings = []
+    monkeypatch.setattr(
+        main_window.QFileDialog,
+        "getExistingDirectory",
+        lambda *args: str(tmp_path),
+    )
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "warning",
+        lambda *args: warnings.append(args[2]),
+    )
+
+    source_button.click()
+
+    assert source_line_edit.text() == "/previous/source"
+    assert len(warnings) == 1
+
+
+def test_dynamic_row_select_button_is_connected(qtbot, monkeypatch, tmp_path):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    assert spin_box_out is not None
+    spin_box_out.setValue(2)
+
+    line_edit = window.findChild(QLineEdit, "lineEdit_out_2")
+    button = window.findChild(QPushButton, "pushButton_select_out_2")
+    assert line_edit is not None
+    assert button is not None
+
+    monkeypatch.setattr(
+        main_window.QFileDialog,
+        "getExistingDirectory",
+        lambda *args: str(tmp_path),
+    )
+
+    button.click()
+
+    assert line_edit.text() == str(tmp_path.resolve())
+
+
 def test_main_window_uses_custom_application_configuration(qtbot):
     config = replace(APP_CONFIG, window_title="Configured title")
     window = MainWindow(config)
