@@ -100,9 +100,10 @@ def _copy_without_overwrite(source: Path, destination: Path) -> None:
     """Copy a file while refusing to replace an existing destination file."""
     created_destination = False
     try:
-        with source.open("rb") as source_stream, destination.open(
-            "xb"
-        ) as destination_stream:
+        with (
+            source.open("rb") as source_stream,
+            destination.open("xb") as destination_stream,
+        ):
             created_destination = True
             shutil.copyfileobj(source_stream, destination_stream)
         shutil.copystat(source, destination)
@@ -143,8 +144,7 @@ def distribute_mp3_files(
 
     while output_index < len(outputs):
         if all(
-            positions[index] >= len(files)
-            for index, files in enumerate(source_files)
+            positions[index] >= len(files) for index, files in enumerate(source_files)
         ):
             break
 
@@ -154,11 +154,14 @@ def distribute_mp3_files(
                 break
 
             if positions[source_index] >= len(files):
-                if any(
-                    positions[index] < len(source_files[index])
-                    for index in range(len(source_files))
-                    if index != source_index
-                ) and progress[source_index].directory not in exhausted_sources:
+                if (
+                    any(
+                        positions[index] < len(source_files[index])
+                        for index in range(len(source_files))
+                        if index != source_index
+                    )
+                    and progress[source_index].directory not in exhausted_sources
+                ):
                     exhausted_sources.append(progress[source_index].directory)
                 continue
 
@@ -173,9 +176,7 @@ def distribute_mp3_files(
             try:
                 _copy_without_overwrite(source_file, destination_file)
             except OSError as error:
-                copy_errors.append(
-                    f"{source_file} → {destination_file} : {error}"
-                )
+                copy_errors.append(f"{source_file} → {destination_file} : {error}")
                 failed_files.append(source_file)
                 continue
 
@@ -202,8 +203,7 @@ def distribute_mp3_files(
             exhausted_sources.append(progress[index].directory)
 
     excess_total = sum(
-        len(files) - positions[index]
-        for index, files in enumerate(source_files)
+        len(files) - positions[index] for index, files in enumerate(source_files)
     )
     return DistributionResult(
         sources=progress,
