@@ -21,8 +21,8 @@ from PySide6.QtWidgets import (
 
 from mp3trackbuilder.config import APP_CONFIG
 from mp3trackbuilder.core.configuration import ApplicationConfig
-from mp3trackbuilder.distribution import DistributionError, distribute_mp3_files
 from mp3trackbuilder.core.settings import SettingsStore
+from mp3trackbuilder.distribution import DistributionError, distribute_mp3_files
 from mp3trackbuilder.settings_keys import (
     FILES_PER_OUTPUT_DIRECTORY_KEY,
     INPUT_COUNT_KEY,
