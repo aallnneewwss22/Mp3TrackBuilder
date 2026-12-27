@@ -23,7 +23,6 @@ from mp3trackbuilder.config import APP_CONFIG
 from mp3trackbuilder.core.configuration import ApplicationConfig
 from mp3trackbuilder.core.settings import SettingsStore
 from mp3trackbuilder.distribution import DistributionError, distribute_mp3_files
-from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
 from mp3trackbuilder.settings_keys import (
     FILES_PER_OUTPUT_DIRECTORY_KEY,
     INPUT_COUNT_KEY,
@@ -31,6 +30,7 @@ from mp3trackbuilder.settings_keys import (
     input_directory_key,
     output_directory_key,
 )
+from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
 
 
 class MainWindow(QMainWindow):
