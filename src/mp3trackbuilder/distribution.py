@@ -32,6 +32,7 @@ class DistributionResult:
     copy_errors: list[str] = field(default_factory=list)
     failed_files: list[Path] = field(default_factory=list)
     output_counts: list[int] = field(default_factory=list)
+    output_directories: list[Path] = field(default_factory=list)
 
 
 def _collect_mp3_files(directory: Path) -> list[Path]:
@@ -213,4 +214,5 @@ def distribute_mp3_files(
         copy_errors=copy_errors,
         failed_files=failed_files,
         output_counts=output_counts,
+        output_directories=outputs,
     )
