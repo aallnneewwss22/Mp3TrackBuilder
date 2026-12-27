@@ -1,7 +1,5 @@
 """Structured Qt dialog presenting the result of an MP3 distribution."""
 
-from pathlib import Path
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog,
