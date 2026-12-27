@@ -50,3 +50,7 @@ pytest
 python -m build
 twine check dist/*
 ```
+
+Black peut être exécuté localement à la demande. Son contrôle automatisé est isolé dans le workflow
+**Formatting** : il est déclenché manuellement ou lors de la publication d'une GitHub Release,
+et ne fait pas partie des vérifications systématiques des push et pull requests.
