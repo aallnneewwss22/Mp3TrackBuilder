@@ -88,8 +88,11 @@ reprennent les propriétés explicitement définies dans Qt Designer pour leurs
 de sélection, les propriétés de présentation du libellé de destination,
 les dimensions maximales des champs Qty et Dur, ainsi que les marges,
 espacements, contraintes et facteurs d'étirement des layouts concernés.
-Les espacements internes de la ligne source sont également reproduits. Les
-textes et les noms d'objets restent adaptés à la position de chaque ligne.
+Les espacements internes de la ligne source sont également reproduits.
+Les polices italiques des libellés et champs Qty et Dur sont reprises, de
+même que le texte initial ? des deux champs. Les textes et les noms d'objets
+restent adaptés à la position de chaque ligne, sauf ces valeurs initiales
+explicitement définies dans Designer.
 
 ## Architecture
 
