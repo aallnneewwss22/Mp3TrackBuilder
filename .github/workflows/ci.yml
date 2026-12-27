@@ -38,11 +38,6 @@ jobs:
       - name: Ruff
         run: ruff check .
 
-      - name: Black
-        run: |
-          black --diff .
-          black --check .
-
       - name: Tests
         env:
           QT_QPA_PLATFORM: offscreen

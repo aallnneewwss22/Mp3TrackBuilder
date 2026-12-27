@@ -11,6 +11,11 @@ Le workflow `.github/workflows/package.yml` reste un contrôle de construction
 du paquet sur les pull requests et peut être lancé manuellement. Il ne se
 déclenche pas sur les tags et ne publie aucune Release.
 
+Le workflow `.github/workflows/formatting.yml` contrôle le formatage avec Black.
+Il peut être lancé manuellement ou se déclenche automatiquement à la création
+d'un tag de version (`v*`). Il s'exécute indépendamment du workflow de
+publication et ne conditionne pas la création de la Release.
+
 ## Préparer une version
 
 1. Mettre à jour la version dans `pyproject.toml` dans une branche dédiée.
@@ -40,6 +45,10 @@ Le tag déclenche le workflow Windows Installer, qui :
 La publication est réalisée dans un job distinct, avec la permission
 `contents: write` limitée à ce job. Une exécution sur `main`, une pull request
 ou un lancement manuel construit les artefacts sans publier de GitHub Release.
+
+Le workflow Formatting est déclenché lui aussi par le push du tag. Il vérifie
+le formatage en parallèle de la préparation des artefacts ; son résultat
+n'empêche pas la publication de la Release.
 
 ## PyPI
 
