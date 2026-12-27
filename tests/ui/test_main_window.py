@@ -695,7 +695,9 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     monkeypatch.setattr(
         distribution,
         "read_mp3_duration",
-        lambda path: {"rock.mp3": 60.0, "jazz.mp3": 120.0}[path.name],
+        lambda path: {"rock.mp3": 60.0, "jazz.mp3": 120.0}[
+            path.name.split(" - ", 1)[1]
+        ],
     )
 
     window = MainWindow()
