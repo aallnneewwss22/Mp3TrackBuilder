@@ -29,6 +29,8 @@ def test_distribution_round_robins_sources_and_numbers_each_output(tmp_path):
 
     assert result.copied_total == 4
     assert result.excess_total == 0
+    assert result.output_directories == [output_one.resolve(), output_two.resolve()]
+    assert result.output_counts == [2, 2]
     assert result.sources[0].copied == 2
     assert result.sources[1].copied == 2
     assert sorted(path.name for path in output_one.iterdir()) == [
