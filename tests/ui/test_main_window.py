@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QSpinBox,
+    QVBoxLayout,
 )
 
 from mp3trackbuilder.config import APP_CONFIG
@@ -57,15 +58,25 @@ def test_input_row_count_tracks_input_spin_box(qtbot):
     spin_box_in.setValue(3)
 
     for position in range(1, 4):
-        row_layout = window.findChild(QHBoxLayout, f"horizontalLayout_in_{position}")
+        row_layout = window.findChild(QVBoxLayout, f"verticalLayout_in_{position}")
+        path_layout = window.findChild(QHBoxLayout, f"horizontalLayout_in_{position}")
+        details_layout = window.findChild(
+            QHBoxLayout, f"horizontalLayout_details_in_{position}"
+        )
         assert row_layout is not None
         assert row_layout.count() == 3
+        assert path_layout is not None
+        assert details_layout is not None
 
         label = window.findChild(QLabel, f"label_in_{position}")
         line_edit = window.findChild(QLineEdit, f"lineEdit_in_{position}")
         select_button = window.findChild(
             QPushButton, f"pushButton_select_in_{position}"
         )
+        qty_label = window.findChild(QLabel, f"label_qty_in_{position}")
+        qty_edit = window.findChild(QLineEdit, f"lineEdit_qty_in_{position}")
+        duration_label = window.findChild(QLabel, f"label_dur_in_{position}")
+        duration_edit = window.findChild(QLineEdit, f"lineEdit_dur_in_{position}")
 
         assert label is not None
         assert label.text() == f"Répertoire source {position}"
@@ -73,14 +84,20 @@ def test_input_row_count_tracks_input_spin_box(qtbot):
         assert line_edit.placeholderText() == f"Chemin du répertoire source {position}"
         assert select_button is not None
         assert select_button.text() == f"Choisir {position}…"
+        assert qty_label is not None
+        assert qty_label.text() == "Qty:"
+        assert qty_edit is not None
+        assert duration_label is not None
+        assert duration_label.text() == "Dur:"
+        assert duration_edit is not None
 
     spin_box_in.setValue(2)
-    assert window.findChild(QHBoxLayout, "horizontalLayout_in_3") is None
-    assert window.findChild(QHBoxLayout, "horizontalLayout_in_2") is not None
+    assert window.findChild(QVBoxLayout, "verticalLayout_in_3") is None
+    assert window.findChild(QVBoxLayout, "verticalLayout_in_2") is not None
 
     spin_box_in.setValue(1)
-    assert window.findChild(QHBoxLayout, "horizontalLayout_in_2") is None
-    assert window.findChild(QHBoxLayout, "horizontalLayout_in_1") is not None
+    assert window.findChild(QVBoxLayout, "verticalLayout_in_2") is None
+    assert window.findChild(QVBoxLayout, "verticalLayout_in_1") is not None
 
 
 def test_output_row_count_tracks_output_spin_box(qtbot):
