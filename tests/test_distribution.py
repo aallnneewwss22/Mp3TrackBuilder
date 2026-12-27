@@ -165,14 +165,14 @@ def test_distribution_accumulates_durations_per_output_directory(tmp_path, monke
     from mp3trackbuilder import distribution
 
     source = make_source(
-        tmp_path / "source", ["first.mp3", "unreadable.mp3", "last.mp3"]
+        tmp_path / "source", ["a-first.mp3", "b-unreadable.mp3", "c-last.mp3"]
     )
     output_one = tmp_path / "output_one"
     output_two = tmp_path / "output_two"
     output_one.mkdir()
     output_two.mkdir()
 
-    durations = {"first.mp3": 61.2, "unreadable.mp3": None, "last.mp3": 3661.0}
+    durations = {"a-first.mp3": 61.2, "b-unreadable.mp3": None, "c-last.mp3": 3661.0}
     monkeypatch.setattr(
         distribution,
         "read_mp3_duration",
