@@ -197,7 +197,7 @@ class MainWindow(QMainWindow):
         if not isinstance(qty_edit, QLineEdit) or not isinstance(
             duration_edit, QLineEdit
         ):
-            raise RuntimeError("The input row indicators are missing.")
+            raise TypeError("The input row indicators are missing.")
 
         directory = Path(directory_text).expanduser() if directory_text else None
         if directory is None or not directory.is_dir():
