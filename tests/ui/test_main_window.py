@@ -905,7 +905,6 @@ def test_go_button_compacts_copy_error_details(qtbot, monkeypatch, tmp_path):
     assert report.findChild(QLabel, "failedFilesLabel") is not None
 
 
-
 def test_input_indicators_update_when_source_path_changes(
     qtbot, monkeypatch, tmp_path
 ):
@@ -947,8 +946,6 @@ def test_input_indicators_update_when_source_path_changes(
 def test_input_indicators_are_recalculated_after_settings_restoration(
     qtbot, monkeypatch, tmp_path
 ):
-    from PySide6.QtCore import QSettings
-
     from mp3trackbuilder import mp3_analysis
     from mp3trackbuilder.ui import main_window
 
