@@ -119,7 +119,7 @@ class DistributionReportDialog(QDialog):
                 row, 1, QTableWidgetItem(str(source.available))
             )
             self.source_table.setItem(row, 2, QTableWidgetItem(str(source.copied)))
-        self.source_table.setMinimumHeight(min(240, max(90, 34 * len(result.sources) + 38)))
+        table_height = min(240, max(90, 34 * len(result.sources) + 38))\n        self.source_table.setMinimumHeight(table_height)
         sources_layout.addWidget(self.source_table)
         content_layout.addWidget(sources_group)
 
