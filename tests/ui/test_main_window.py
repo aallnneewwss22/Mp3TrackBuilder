@@ -281,6 +281,31 @@ def test_dynamic_row_select_button_is_connected(qtbot, monkeypatch, tmp_path):
     assert line_edit.text() == str(tmp_path.resolve())
 
 
+def test_dynamic_input_row_select_button_is_connected(qtbot, monkeypatch, tmp_path):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    assert spin_box_in is not None
+    spin_box_in.setValue(2)
+
+    line_edit = window.findChild(QLineEdit, "lineEdit_in_2")
+    button = window.findChild(QPushButton, "pushButton_select_in_2")
+    assert line_edit is not None
+    assert button is not None
+
+    monkeypatch.setattr(
+        main_window.QFileDialog,
+        "getExistingDirectory",
+        lambda *args: str(tmp_path),
+    )
+
+    button.click()
+
+    assert line_edit.text() == str(tmp_path.resolve())
+
+
 def test_main_window_uses_custom_application_configuration(qtbot):
     config = replace(APP_CONFIG, window_title="Configured title")
     window = MainWindow(config)
