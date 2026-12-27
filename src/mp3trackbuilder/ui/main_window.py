@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
-    QSizePolicy,
     QSpacerItem,
     QSpinBox,
     QVBoxLayout,
@@ -231,38 +230,93 @@ class MainWindow(QMainWindow):
         path_layout.addWidget(line_edit, 1)
         path_layout.addWidget(select_button)
 
+        template_row = self._input_rows[0]
+        template_path_layout = template_row.itemAt(0).layout()
+        template_details_layout = template_row.itemAt(1).layout()
+        if template_path_layout is None or template_details_layout is None:
+            raise RuntimeError("The input row template is incomplete.")
+
+        template_select_button = template_path_layout.itemAt(2).widget()
+        template_qty_edit = template_details_layout.itemAt(2).widget()
+        template_duration_edit = template_details_layout.itemAt(5).widget()
+        if (
+            template_select_button is None
+            or template_qty_edit is None
+            or template_duration_edit is None
+        ):
+            raise RuntimeError("The input row template widgets are incomplete.")
+
+        self._copy_widget_properties(
+            template_select_button, select_button, ("font",)
+        )
+
         details_layout = QHBoxLayout()
         details_layout.setObjectName(f"horizontalLayout_details_in_{position}")
-        details_layout.setContentsMargins(0, 0, 0, 20)
         details_layout.addItem(
-            QSpacerItem(
-                40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum
-            )
+            self._clone_spacer(template_details_layout.itemAt(0).spacerItem())
         )
         qty_label = QLabel("Qty:")
         qty_edit = QLineEdit()
-        qty_edit.setMaximumWidth(50)
+        self._copy_widget_properties(
+            template_qty_edit, qty_edit, ("maximumSize",)
+        )
         details_layout.addWidget(qty_label)
         details_layout.addWidget(qty_edit)
         details_layout.addItem(
-            QSpacerItem(40, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+            self._clone_spacer(template_details_layout.itemAt(3).spacerItem())
         )
         duration_label = QLabel("Dur:")
         duration_edit = QLineEdit()
-        duration_edit.setMaximumWidth(50)
+        self._copy_widget_properties(
+            template_duration_edit, duration_edit, ("maximumSize",)
+        )
         details_layout.addWidget(duration_label)
         details_layout.addWidget(duration_edit)
         details_layout.addItem(
-            QSpacerItem(
-                40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum
-            )
+            self._clone_spacer(template_details_layout.itemAt(6).spacerItem())
         )
 
         row_layout.addLayout(path_layout)
         row_layout.addLayout(details_layout)
+        row_layout.addItem(self._clone_spacer(template_row.itemAt(2).spacerItem()))
+        self._copy_layout_properties(template_row, row_layout)
+        self._copy_layout_properties(template_path_layout, path_layout)
+        self._copy_layout_properties(template_details_layout, details_layout)
         self._configure_input_row(row_layout, position)
         line_edit.textChanged.connect(self._save_settings)
         return row_layout
+
+    @staticmethod
+    def _copy_widget_properties(source, target, property_names: tuple[str, ...]) -> None:
+        for property_name in property_names:
+            if not target.setProperty(property_name, source.property(property_name)):
+                raise RuntimeError(f"Unable to copy widget property: {property_name}")
+
+    @staticmethod
+    def _copy_layout_properties(
+        source: QHBoxLayout | QVBoxLayout, target: QHBoxLayout | QVBoxLayout
+    ) -> None:
+        margins = source.contentsMargins()
+        target.setContentsMargins(
+            margins.left(), margins.top(), margins.right(), margins.bottom()
+        )
+        target.setSpacing(source.spacing())
+        target.setSizeConstraint(source.sizeConstraint())
+        for index in range(min(source.count(), target.count())):
+            target.setStretch(index, source.stretch(index))
+
+    @staticmethod
+    def _clone_spacer(source: QSpacerItem | None) -> QSpacerItem:
+        if source is None:
+            raise RuntimeError("An input row template spacer is missing.")
+        size = source.sizeHint()
+        policy = source.sizePolicy()
+        return QSpacerItem(
+            size.width(),
+            size.height(),
+            policy.horizontalPolicy(),
+            policy.verticalPolicy(),
+        )
 
     def _sync_input_rows(self, requested_count: int) -> None:
         while len(self._input_rows) < requested_count:
@@ -321,6 +375,17 @@ class MainWindow(QMainWindow):
         row_layout.addWidget(label)
         row_layout.addWidget(line_edit, 1)
         row_layout.addWidget(select_button)
+
+        template_row = self._output_rows[0]
+        template_label = template_row.itemAt(0).widget()
+        template_button = template_row.itemAt(2).widget()
+        if template_label is None or template_button is None:
+            raise RuntimeError("The output row template widgets are incomplete.")
+        self._copy_widget_properties(
+            template_label, label, ("autoFillBackground", "frameShadow")
+        )
+        self._copy_widget_properties(template_button, select_button, ("font",))
+        self._copy_layout_properties(template_row, row_layout)
         self._configure_output_row(row_layout, position)
         line_edit.textChanged.connect(self._save_settings)
         return row_layout
