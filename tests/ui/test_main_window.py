@@ -585,7 +585,7 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     assert report.source_table.item(0, 1).text() == "1"
     assert report.source_table.item(0, 2).text() == "1"
     assert report.findChild(QLabel, "distributionStatusLabel").property("status") == (
-        "warning"
+        "success"
     )
 
 
