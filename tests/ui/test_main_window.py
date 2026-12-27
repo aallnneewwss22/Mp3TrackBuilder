@@ -988,3 +988,55 @@ def test_input_indicators_are_recalculated_after_settings_restoration(
     assert analysis_calls == [source]
     assert qty_edit.text() == "3"
     assert duration_edit.text() == "00:02:00"
+
+
+def test_distribution_report_lists_all_warning_reasons(qtbot, tmp_path):
+    from mp3trackbuilder.distribution import DistributionResult, SourceProgress
+    from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
+
+    source = tmp_path / "source"
+    result = DistributionResult(
+        sources=[
+            SourceProgress(
+                directory=source,
+                available=3,
+                unreadable_duration_count=1,
+            )
+        ],
+        excess_total=2,
+        exhausted_sources=[source],
+        copy_errors=["copy failed"],
+        output_unreadable_duration_counts=[1],
+    )
+
+    dialog = DistributionReportDialog(result)
+    qtbot.addWidget(dialog)
+
+    status_label = dialog.findChild(QLabel, "distributionStatusLabel")
+    assert status_label is not None
+    assert status_label.text() == (
+        "Distribution terminée avec points à signaler "
+        "(fichiers excédentaires, sources épuisées prématurément, "
+        "erreurs de copie, durées illisibles dans les sources, "
+        "durées illisibles dans les destinations)"
+    )
+    assert status_label.property("status") == "warning"
+
+
+def test_distribution_report_lists_only_the_present_warning_reasons(qtbot, tmp_path):
+    from mp3trackbuilder.distribution import DistributionResult, SourceProgress
+    from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
+
+    result = DistributionResult(
+        sources=[SourceProgress(directory=tmp_path / "source", available=1)],
+        copy_errors=["copy failed"],
+    )
+
+    dialog = DistributionReportDialog(result)
+    qtbot.addWidget(dialog)
+
+    status_label = dialog.findChild(QLabel, "distributionStatusLabel")
+    assert status_label is not None
+    assert status_label.text() == (
+        "Distribution terminée avec points à signaler (erreurs de copie)"
+    )
