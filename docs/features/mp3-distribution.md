@@ -60,6 +60,22 @@ sont longs.
 Les erreurs qui empêchent de démarrer la distribution restent présentées dans
 une boîte d'avertissement distincte.
 
+## Lignes de répertoires sources
+
+Chaque ligne de répertoire source reprend désormais la structure complète du
+layout `verticalLayout_2` défini dans Qt Designer. Elle comprend la ligne de
+sélection du répertoire ainsi que la ligne des indicateurs `Qty` et `Dur`.
+Le compteur `spinBox_in` pilote la création et la suppression de ces blocs
+complets.
+
+Les noms des objets dynamiques conservent la convention existante :
+`verticalLayout_in_{n}` pour le bloc, `horizontalLayout_in_{n}` pour la
+sélection du répertoire, puis `label_in_{n}`, `lineEdit_in_{n}` et
+`pushButton_select_in_{n}`. Les champs complémentaires sont nommés
+`lineEdit_qty_in_{n}` et `lineEdit_dur_in_{n}`. Les champs Qty et Dur sont
+pour l'instant des éléments d'IHM ; aucun traitement métier de leur contenu
+n'est introduit dans cette évolution.
+
 ## Architecture
 
 L'algorithme et ses structures de résultat résident dans
