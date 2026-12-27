@@ -689,7 +689,16 @@ def test_main_window_saves_changed_settings_and_syncs_on_close(
 def test_go_button_copies_mp3_files_and_displays_distribution_report(
     qtbot, monkeypatch, tmp_path
 ):
+    from mp3trackbuilder import distribution
     from mp3trackbuilder.ui import main_window
+
+    monkeypatch.setattr(
+        distribution,
+        "read_mp3_duration",
+        lambda path: {"rock.mp3": 60.0, "jazz.mp3": 120.0}[
+            path.name.split(" - ", 1)[1]
+        ],
+    )
 
     window = MainWindow()
     qtbot.addWidget(window)
@@ -754,6 +763,7 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     )
     assert report.destination_table.item(0, 0).text() == str(output.resolve())
     assert report.destination_table.item(0, 1).text() == "2"
+    assert report.destination_table.item(0, 2).text() == "00:03:00"
     assert report.findChild(QLabel, "distributionStatusLabel").property("status") == (
         "success"
     )

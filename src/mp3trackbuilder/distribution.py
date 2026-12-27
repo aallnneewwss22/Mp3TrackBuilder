@@ -7,7 +7,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from mp3trackbuilder.mp3_analysis import collect_mp3_files
+from mp3trackbuilder.mp3_analysis import collect_mp3_files, read_mp3_duration
 
 
 class DistributionError(ValueError):
@@ -35,6 +35,8 @@ class DistributionResult:
     failed_files: list[Path] = field(default_factory=list)
     output_counts: list[int] = field(default_factory=list)
     output_directories: list[Path] = field(default_factory=list)
+    output_duration_seconds: list[float] = field(default_factory=list)
+    output_unreadable_duration_counts: list[int] = field(default_factory=list)
 
 
 def _validate_directories(
@@ -124,6 +126,8 @@ def distribute_mp3_files(
         item.directory for item in progress if item.available == 0
     ]
     output_counts = [0] * len(outputs)
+    output_duration_seconds = [0.0] * len(outputs)
+    output_unreadable_duration_counts = [0] * len(outputs)
     copy_errors: list[str] = []
     failed_files: list[Path] = []
     copied_total = 0
@@ -170,6 +174,11 @@ def distribute_mp3_files(
             progress[source_index].copied += 1
             copied_total += 1
             output_counts[output_index] += 1
+            duration = read_mp3_duration(destination_file)
+            if duration is None:
+                output_unreadable_duration_counts[output_index] += 1
+            else:
+                output_duration_seconds[output_index] += duration
             if output_counts[output_index] >= files_per_output_directory:
                 output_index += 1
 
@@ -201,4 +210,6 @@ def distribute_mp3_files(
         failed_files=failed_files,
         output_counts=output_counts,
         output_directories=outputs,
+        output_duration_seconds=output_duration_seconds,
+        output_unreadable_duration_counts=output_unreadable_duration_counts,
     )

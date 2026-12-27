@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from mp3trackbuilder.distribution import DistributionResult
+from mp3trackbuilder.mp3_analysis import format_duration
 
 
 class DistributionReportDialog(QDialog):
@@ -33,7 +34,10 @@ class DistributionReportDialog(QDialog):
         self.setMinimumSize(620, 440)
 
         has_warnings = bool(
-            result.excess_total or result.exhausted_sources or result.copy_errors
+            result.excess_total
+            or result.exhausted_sources
+            or result.copy_errors
+            or any(result.output_unreadable_duration_counts)
         )
 
         main_layout = QVBoxLayout(self)
@@ -127,10 +131,10 @@ class DistributionReportDialog(QDialog):
 
         destinations_group = QGroupBox("Détail par répertoire de destination")
         destinations_layout = QVBoxLayout(destinations_group)
-        self.destination_table = QTableWidget(len(result.output_directories), 2)
+        self.destination_table = QTableWidget(len(result.output_directories), 3)
         self.destination_table.setObjectName("destinationProgressTable")
         self.destination_table.setHorizontalHeaderLabels(
-            ["Répertoire de destination", "Fichiers copiés"]
+            ["Répertoire de destination", "Fichiers copiés", "Durée totale"]
         )
         self.destination_table.verticalHeader().setVisible(False)
         self.destination_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -141,13 +145,31 @@ class DistributionReportDialog(QDialog):
         destination_header.setSectionResizeMode(
             1, QHeaderView.ResizeMode.ResizeToContents
         )
-        for row, (directory, copied) in enumerate(
-            zip(result.output_directories, result.output_counts)
+        destination_header.setSectionResizeMode(
+            2, QHeaderView.ResizeMode.ResizeToContents
+        )
+        for row, (directory, copied, duration, unreadable_count) in enumerate(
+            zip(
+                result.output_directories,
+                result.output_counts,
+                result.output_duration_seconds,
+                result.output_unreadable_duration_counts,
+            )
         ):
             directory_item = QTableWidgetItem(str(directory))
             directory_item.setToolTip(str(directory))
             self.destination_table.setItem(row, 0, directory_item)
             self.destination_table.setItem(row, 1, QTableWidgetItem(str(copied)))
+            duration_text = format_duration(duration)
+            if unreadable_count:
+                duration_text += f" (+{unreadable_count} ill.)"
+            duration_item = QTableWidgetItem(duration_text)
+            if unreadable_count:
+                duration_item.setToolTip(
+                    f"{unreadable_count} fichier(s) copié(s) n'ont pas de durée lisible. "
+                    "La durée affichée est partielle."
+                )
+            self.destination_table.setItem(row, 2, duration_item)
         self._fit_table_height_to_contents(self.destination_table)
         destinations_layout.addWidget(self.destination_table)
         content_layout.addWidget(destinations_group)
