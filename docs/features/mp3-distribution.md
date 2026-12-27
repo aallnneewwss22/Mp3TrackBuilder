@@ -60,6 +60,37 @@ sont longs.
 Les erreurs qui empêchent de démarrer la distribution restent présentées dans
 une boîte d'avertissement distincte.
 
+## Lignes de répertoires sources
+
+Chaque ligne de répertoire source reprend désormais la structure complète du
+layout `verticalLayout_2` défini dans Qt Designer. Elle comprend la ligne de
+sélection du répertoire ainsi que la ligne des indicateurs `Qty` et `Dur`.
+Le compteur `spinBox_in` pilote la création et la suppression de ces blocs
+complets. L'espaceur vertical qui suit ce layout dans son parent reste commun
+aux lignes et n'est pas dupliqué.
+
+Les noms des objets dynamiques conservent la convention existante :
+`verticalLayout_in_{n}` pour le bloc, `horizontalLayout_in_{n}` pour la
+sélection du répertoire, puis `label_in_{n}`, `lineEdit_in_{n}` et
+`pushButton_select_in_{n}`. Les champs complémentaires sont nommés
+`lineEdit_qty_in_{n}` et `lineEdit_dur_in_{n}`. Les champs Qty et Dur sont
+des valeurs calculées, et non des paramètres utilisateur. Elles sont donc
+volontairement exclues de QSettings : elles ne sont ni sauvegardées ni
+restaurées. La future fonctionnalité de calcul devra les recalculer au démarrage
+de l'application ou lors du rechargement des répertoires sources. Aucun
+traitement métier de ces valeurs n'est introduit dans cette évolution.
+
+## Fidélité des lignes dynamiques
+
+Les lignes de répertoires sources et de destination créées dynamiquement
+reprennent les propriétés explicitement définies dans Qt Designer pour leurs
+éléments de référence. Cela comprend notamment la police en gras des boutons
+de sélection, les propriétés de présentation du libellé de destination,
+les dimensions maximales des champs Qty et Dur, ainsi que les marges,
+espacements, contraintes et facteurs d'étirement des layouts concernés.
+Les espacements internes de la ligne source sont également reproduits. Les
+textes et les noms d'objets restent adaptés à la position de chaque ligne.
+
 ## Architecture
 
 L'algorithme et ses structures de résultat résident dans
