@@ -569,14 +569,9 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
 
     reports = []
     monkeypatch.setattr(
-        main_window.QMessageBox,
-        "information",
-        lambda *args: reports.append(args[2]),
-    )
-    monkeypatch.setattr(
-        main_window.QMessageBox,
-        "warning",
-        lambda *args: reports.append(args[2]),
+        main_window.DistributionReportDialog,
+        "exec",
+        lambda dialog: reports.append(dialog),
     )
 
     window.findChild(QPushButton, "pushButton_GO").click()
@@ -584,8 +579,14 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     assert (output / "001 - rock.mp3").read_text(encoding="utf-8") == "rock"
     assert (output / "002 - jazz.mp3").read_text(encoding="utf-8") == "jazz"
     assert len(reports) == 1
-    assert "Fichiers copiés au total : 2" in reports[0]
-    assert "1 prélevé(s) sur 1 disponible(s)" in reports[0]
+    report = reports[0]
+    assert report.findChild(QLabel, "copiedTotal").text() == "2"
+    assert report.source_table.rowCount() == 2
+    assert report.source_table.item(0, 1).text() == "1"
+    assert report.source_table.item(0, 2).text() == "1"
+    assert report.findChild(QLabel, "distributionStatusLabel").property("status") == (
+        "warning"
+    )
 
 
 def test_go_button_refuses_all_distribution_when_any_output_is_not_empty(
@@ -653,15 +654,20 @@ def test_go_button_reports_capacity_excess_and_exhausted_sources(
     window.findChild(QLineEdit, "lineEdit_out_1").setText(str(output))
     window.findChild(QSpinBox, "spinBox_FPR").setValue(1)
 
-    warnings = []
+    reports = []
     monkeypatch.setattr(
-        main_window.QMessageBox,
-        "warning",
-        lambda *args: warnings.append(args[2]),
+        main_window.DistributionReportDialog,
+        "exec",
+        lambda dialog: reports.append(dialog),
     )
 
     window.findChild(QPushButton, "pushButton_GO").click()
 
-    assert len(warnings) == 1
-    assert "Fichiers copiés au total : 1" in warnings[0]
-    assert "Fichiers excédentaires non distribués : 2" in warnings[0]
+    assert len(reports) == 1
+    report = reports[0]
+    assert report.findChild(QLabel, "copiedTotal").text() == "1"
+    assert report.findChild(QLabel, "excessTotal").text() == "2"
+    assert report.findChild(QLabel, "distributionStatusLabel").property("status") == (
+        "warning"
+    )
+    assert report.exhausted_list is not None
