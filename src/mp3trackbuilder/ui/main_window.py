@@ -237,11 +237,15 @@ class MainWindow(QMainWindow):
             raise RuntimeError("The input row template is incomplete.")
 
         template_select_button = template_path_layout.itemAt(2).widget()
+        template_qty_label = template_details_layout.itemAt(1).widget()
         template_qty_edit = template_details_layout.itemAt(2).widget()
+        template_duration_label = template_details_layout.itemAt(4).widget()
         template_duration_edit = template_details_layout.itemAt(5).widget()
         if (
             template_select_button is None
+            or template_qty_label is None
             or template_qty_edit is None
+            or template_duration_label is None
             or template_duration_edit is None
         ):
             raise RuntimeError("The input row template widgets are incomplete.")
@@ -253,19 +257,25 @@ class MainWindow(QMainWindow):
         details_layout.addItem(
             self._clone_spacer(template_details_layout.itemAt(0).spacerItem())
         )
-        qty_label = QLabel("Qty:")
+        qty_label = QLabel()
         qty_edit = QLineEdit()
-        self._copy_widget_properties(template_qty_edit, qty_edit, ("maximumSize",))
+        self._copy_widget_properties(template_qty_label, qty_label, ("font",))
+        self._copy_widget_properties(
+            template_qty_edit, qty_edit, ("maximumSize", "font", "text")
+        )
+        qty_label.setText(template_qty_label.text())
         details_layout.addWidget(qty_label)
         details_layout.addWidget(qty_edit)
         details_layout.addItem(
             self._clone_spacer(template_details_layout.itemAt(3).spacerItem())
         )
-        duration_label = QLabel("Dur:")
+        duration_label = QLabel()
         duration_edit = QLineEdit()
+        self._copy_widget_properties(template_duration_label, duration_label, ("font",))
         self._copy_widget_properties(
-            template_duration_edit, duration_edit, ("maximumSize",)
+            template_duration_edit, duration_edit, ("maximumSize", "font", "text")
         )
+        duration_label.setText(template_duration_label.text())
         details_layout.addWidget(duration_label)
         details_layout.addWidget(duration_edit)
         details_layout.addItem(
