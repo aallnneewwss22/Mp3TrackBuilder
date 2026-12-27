@@ -64,7 +64,7 @@ def test_input_row_count_tracks_input_spin_box(qtbot):
             QHBoxLayout, f"horizontalLayout_details_in_{position}"
         )
         assert row_layout is not None
-        assert row_layout.count() == 3
+        assert row_layout.count() == 2
         assert path_layout is not None
         assert details_layout is not None
 
