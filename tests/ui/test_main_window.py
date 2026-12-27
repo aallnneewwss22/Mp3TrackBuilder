@@ -127,6 +127,27 @@ def test_dynamic_input_rows_preserve_designer_properties(qtbot):
     assert template_duration is not None
     assert dynamic_duration is not None
     assert dynamic_duration.maximumSize() == template_duration.maximumSize()
+
+    template_qty_label = window.findChild(QLabel, "label_qty_in_1")
+    dynamic_qty_label = window.findChild(QLabel, "label_qty_in_2")
+    template_duration_label = window.findChild(QLabel, "label_dur_in_1")
+    dynamic_duration_label = window.findChild(QLabel, "label_dur_in_2")
+    assert template_qty_label is not None
+    assert dynamic_qty_label is not None
+    assert template_duration_label is not None
+    assert dynamic_duration_label is not None
+
+    for template_widget, dynamic_widget in (
+        (template_qty_label, dynamic_qty_label),
+        (template_qty, dynamic_qty),
+        (template_duration_label, dynamic_duration_label),
+        (template_duration, dynamic_duration),
+    ):
+        assert dynamic_widget.font() == template_widget.font()
+        assert dynamic_widget.font().italic()
+
+    assert dynamic_qty.text() == template_qty.text() == "?"
+    assert dynamic_duration.text() == template_duration.text() == "?"
     assert template_row is not None
     assert dynamic_row is not None
     assert dynamic_row.contentsMargins() == template_row.contentsMargins()
