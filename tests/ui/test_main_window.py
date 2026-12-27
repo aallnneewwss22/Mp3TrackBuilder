@@ -990,7 +990,6 @@ def test_input_indicators_are_recalculated_after_settings_restoration(
     assert duration_edit.text() == "00:02:00"
 
 
-
 def test_distribution_report_lists_all_warning_reasons(qtbot, tmp_path):
     from mp3trackbuilder.distribution import DistributionResult, SourceProgress
     from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog

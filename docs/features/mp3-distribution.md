@@ -64,12 +64,6 @@ pour les sources épuisées et les erreurs de copie. Le contenu défilant permet
 conserver une lecture confortable lorsque les chemins ou les listes d'erreurs
 sont longs.
 
-L'indicateur supérieur précise entre parenthèses toutes les causes de vigilance
-effectivement rencontrées : fichiers excédentaires, sources épuisées
-prématurément, erreurs de copie, durées illisibles dans les sources et/ou dans
-les destinations. Plusieurs causes sont séparées par des virgules. Les causes
-absentes ne sont pas mentionnées.
-
 Les erreurs qui empêchent de démarrer la distribution restent présentées dans
 une boîte d'avertissement distincte.
 

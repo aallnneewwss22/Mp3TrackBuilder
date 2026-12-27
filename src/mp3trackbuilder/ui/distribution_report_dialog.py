@@ -53,25 +53,11 @@ class DistributionReportDialog(QDialog):
         content_layout.setSpacing(14)
         scroll_area.setWidget(content)
 
-        warning_reasons = []
-        if result.excess_total:
-            warning_reasons.append("fichiers excédentaires")
-        if result.exhausted_sources:
-            warning_reasons.append("sources épuisées prématurément")
-        if result.copy_errors:
-            warning_reasons.append("erreurs de copie")
-        if any(source.unreadable_duration_count for source in result.sources):
-            warning_reasons.append("durées illisibles dans les sources")
-        if any(result.output_unreadable_duration_counts):
-            warning_reasons.append("durées illisibles dans les destinations")
-
-        status_text = (
-            "Distribution terminée avec points à signaler "
-            f"({', '.join(warning_reasons)})"
+        status_label = QLabel(
+            "Distribution terminée avec des points à signaler"
             if has_warnings
             else "Distribution terminée avec succès"
         )
-        status_label = QLabel(status_text)
         status_label.setObjectName("distributionStatusLabel")
         status_label.setProperty("status", "warning" if has_warnings else "success")
         status_label.setStyleSheet(
