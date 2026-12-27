@@ -37,6 +37,7 @@ class DistributionReportDialog(QDialog):
             result.excess_total
             or result.exhausted_sources
             or result.copy_errors
+            or any(source.unreadable_duration_count for source in result.sources)
             or any(result.output_unreadable_duration_counts)
         )
 
@@ -106,10 +107,10 @@ class DistributionReportDialog(QDialog):
 
         sources_group = QGroupBox("Détail par répertoire source")
         sources_layout = QVBoxLayout(sources_group)
-        self.source_table = QTableWidget(len(result.sources), 3)
+        self.source_table = QTableWidget(len(result.sources), 4)
         self.source_table.setObjectName("sourceProgressTable")
         self.source_table.setHorizontalHeaderLabels(
-            ["Répertoire source", "Disponibles", "Copiés"]
+            ["Répertoire source", "Disponibles", "Copiés", "Durée totale copiée"]
         )
         self.source_table.verticalHeader().setVisible(False)
         self.source_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -119,12 +120,24 @@ class DistributionReportDialog(QDialog):
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         for row, source in enumerate(result.sources):
             directory_item = QTableWidgetItem(str(source.directory))
             directory_item.setToolTip(str(source.directory))
             self.source_table.setItem(row, 0, directory_item)
             self.source_table.setItem(row, 1, QTableWidgetItem(str(source.available)))
             self.source_table.setItem(row, 2, QTableWidgetItem(str(source.copied)))
+            duration_text = format_duration(source.duration_seconds)
+            if source.unreadable_duration_count:
+                duration_text += f" (+{source.unreadable_duration_count} ill.)"
+            duration_item = QTableWidgetItem(duration_text)
+            if source.unreadable_duration_count:
+                duration_item.setToolTip(
+                    f"{source.unreadable_duration_count} fichier(s) copié(s) "
+                    "depuis cette source n'ont pas de durée lisible. "
+                    "La durée affichée est partielle."
+                )
+            self.source_table.setItem(row, 3, duration_item)
         self._fit_table_height_to_contents(self.source_table)
         sources_layout.addWidget(self.source_table)
         content_layout.addWidget(sources_group)

@@ -21,6 +21,8 @@ class SourceProgress:
     directory: Path
     available: int
     copied: int = 0
+    duration_seconds: float = 0.0
+    unreadable_duration_count: int = 0
 
 
 @dataclass
@@ -176,8 +178,10 @@ def distribute_mp3_files(
             output_counts[output_index] += 1
             duration = read_mp3_duration(destination_file)
             if duration is None:
+                progress[source_index].unreadable_duration_count += 1
                 output_unreadable_duration_counts[output_index] += 1
             else:
+                progress[source_index].duration_seconds += duration
                 output_duration_seconds[output_index] += duration
             if output_counts[output_index] >= files_per_output_directory:
                 output_index += 1

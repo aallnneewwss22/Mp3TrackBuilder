@@ -746,6 +746,8 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     assert report.source_table.minimumHeight() == report.source_table.maximumHeight()
     assert report.source_table.item(0, 1).text() == "1"
     assert report.source_table.item(0, 2).text() == "1"
+    assert report.source_table.item(0, 3).text() == "00:01:00"
+    assert report.source_table.item(1, 3).text() == "00:02:00"
     assert report.destination_table.rowCount() == 1
     assert (
         report.destination_table.height()

@@ -184,3 +184,5 @@ def test_distribution_accumulates_durations_per_output_directory(tmp_path, monke
     assert result.output_counts == [2, 1]
     assert result.output_duration_seconds == pytest.approx([61.2, 3661.0])
     assert result.output_unreadable_duration_counts == [1, 0]
+    assert result.sources[0].duration_seconds == pytest.approx(3722.2)
+    assert result.sources[0].unreadable_duration_count == 1
