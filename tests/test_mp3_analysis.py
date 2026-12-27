@@ -1,5 +1,7 @@
 from types import SimpleNamespace
 
+import pytest
+
 from mp3trackbuilder import mp3_analysis
 
 
@@ -22,16 +24,14 @@ def test_analysis_counts_mp3_recursively_and_sums_readable_durations(
     durations = {"root.mp3": 61.4, "second.MP3": 125.2}
 
     def fake_mp3(path):
-        return SimpleNamespace(
-            info=SimpleNamespace(length=durations[path.name])
-        )
+        return SimpleNamespace(info=SimpleNamespace(length=durations[path.name]))
 
     monkeypatch.setattr(mp3_analysis, "MP3", fake_mp3)
 
     result = mp3_analysis.analyze_mp3_directory(source)
 
     assert result.file_count == 2
-    assert result.duration_seconds == 186.6
+    assert result.duration_seconds == pytest.approx(186.6)
     assert result.unreadable_count == 0
 
 
