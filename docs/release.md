@@ -12,9 +12,9 @@ du paquet sur les pull requests et peut être lancé manuellement. Il ne se
 déclenche pas sur les tags et ne publie aucune Release.
 
 Le workflow `.github/workflows/formatting.yml` contrôle le formatage avec Black.
-Il peut être lancé manuellement ou se déclenche automatiquement lorsqu'une
-GitHub Release est publiée. Ce contrôle est indépendant du workflow de
-publication : il ne conditionne pas la création de la Release.
+Il peut être lancé manuellement ou se déclenche automatiquement à la création
+d'un tag de version (`v*`). Il s'exécute indépendamment du workflow de
+publication et ne conditionne pas la création de la Release.
 
 ## Préparer une version
 
@@ -46,9 +46,9 @@ La publication est réalisée dans un job distinct, avec la permission
 `contents: write` limitée à ce job. Une exécution sur `main`, une pull request
 ou un lancement manuel construit les artefacts sans publier de GitHub Release.
 
-Le workflow Formatting est déclenché par l'événement `release: published`,
-c'est-à-dire après la publication de la Release. Un éventuel écart de formatage
-est donc signalé sans empêcher la publication déjà effectuée.
+Le workflow Formatting est déclenché lui aussi par le push du tag. Il vérifie
+le formatage en parallèle de la préparation des artefacts ; son résultat
+n'empêche pas la publication de la Release.
 
 ## PyPI
 
