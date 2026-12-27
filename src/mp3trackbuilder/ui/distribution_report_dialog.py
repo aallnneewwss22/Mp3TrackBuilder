@@ -221,12 +221,8 @@ class DistributionReportDialog(QDialog):
         """Fit a non-wrapping anomaly text area to its actual lines."""
         line_height = widget.fontMetrics().lineSpacing()
         document_margin = widget.document().documentMargin()
-        text_height = (
-            widget.document().blockCount() * line_height + 2 * document_margin
-        )
-        widget.setFixedHeight(
-            int(text_height) + 2 * widget.frameWidth() + 4
-        )
+        text_height = widget.document().blockCount() * line_height + 2 * document_margin
+        widget.setFixedHeight(int(text_height) + 2 * widget.frameWidth() + 4)
 
     @staticmethod
     def _add_summary_card(
