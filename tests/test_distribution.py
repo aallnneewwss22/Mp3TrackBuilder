@@ -161,9 +161,7 @@ def test_distribution_reports_copy_errors_and_removes_partial_files(
     assert list(output.iterdir()) == []
 
 
-def test_distribution_accumulates_durations_per_output_directory(
-    tmp_path, monkeypatch
-):
+def test_distribution_accumulates_durations_per_output_directory(tmp_path, monkeypatch):
     from mp3trackbuilder import distribution
 
     source = make_source(
