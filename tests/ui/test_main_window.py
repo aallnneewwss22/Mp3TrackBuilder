@@ -582,12 +582,30 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     report = reports[0]
     assert report.findChild(QLabel, "copiedTotal").text() == "2"
     assert report.source_table.rowCount() == 2
-    assert report.source_table.height() < 106
+    assert (
+        report.source_table.height()
+        == report.source_table.horizontalHeader().sizeHint().height()
+        + sum(
+            report.source_table.rowHeight(row)
+            for row in range(report.source_table.rowCount())
+        )
+        + 2 * report.source_table.frameWidth()
+        + 2
+    )
     assert report.source_table.minimumHeight() == report.source_table.maximumHeight()
     assert report.source_table.item(0, 1).text() == "1"
     assert report.source_table.item(0, 2).text() == "1"
     assert report.destination_table.rowCount() == 1
-    assert report.destination_table.height() < 90
+    assert (
+        report.destination_table.height()
+        == report.destination_table.horizontalHeader().sizeHint().height()
+        + sum(
+            report.destination_table.rowHeight(row)
+            for row in range(report.destination_table.rowCount())
+        )
+        + 2 * report.destination_table.frameWidth()
+        + 2
+    )
     assert (
         report.destination_table.minimumHeight()
         == report.destination_table.maximumHeight()
