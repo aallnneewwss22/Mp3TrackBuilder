@@ -126,6 +126,36 @@ class DistributionReportDialog(QDialog):
         sources_layout.addWidget(self.source_table)
         content_layout.addWidget(sources_group)
 
+        destinations_group = QGroupBox("Détail par répertoire de destination")
+        destinations_layout = QVBoxLayout(destinations_group)
+        self.destination_table = QTableWidget(len(result.output_directories), 2)
+        self.destination_table.setObjectName("destinationProgressTable")
+        self.destination_table.setHorizontalHeaderLabels(
+            ["Répertoire de destination", "Fichiers copiés"]
+        )
+        self.destination_table.verticalHeader().setVisible(False)
+        self.destination_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.destination_table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
+        self.destination_table.setAlternatingRowColors(True)
+        destination_header = self.destination_table.horizontalHeader()
+        destination_header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        destination_header.setSectionResizeMode(
+            1, QHeaderView.ResizeMode.ResizeToContents
+        )
+        for row, (directory, copied) in enumerate(
+            zip(result.output_directories, result.output_counts)
+        ):
+            directory_item = QTableWidgetItem(str(directory))
+            directory_item.setToolTip(str(directory))
+            self.destination_table.setItem(row, 0, directory_item)
+            self.destination_table.setItem(row, 1, QTableWidgetItem(str(copied)))
+        destination_table_height = min(
+            240, max(90, 34 * len(result.output_directories) + 38)
+        )
+        self.destination_table.setMinimumHeight(destination_table_height)
+        destinations_layout.addWidget(self.destination_table)
+        content_layout.addWidget(destinations_group)
+
         if result.exhausted_sources:
             exhausted_group = QGroupBox("Sources épuisées avant les autres")
             exhausted_layout = QVBoxLayout(exhausted_group)
