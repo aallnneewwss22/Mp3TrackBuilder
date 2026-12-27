@@ -24,6 +24,7 @@ from mp3trackbuilder.config import APP_CONFIG
 from mp3trackbuilder.core.configuration import ApplicationConfig
 from mp3trackbuilder.core.settings import SettingsStore
 from mp3trackbuilder.distribution import DistributionError, distribute_mp3_files
+from mp3trackbuilder.mp3_analysis import analyze_mp3_directory, format_duration
 from mp3trackbuilder.settings_keys import (
     FILES_PER_OUTPUT_DIRECTORY_KEY,
     INPUT_COUNT_KEY,
@@ -185,6 +186,39 @@ class MainWindow(QMainWindow):
             raise RuntimeError("An input directory line edit is missing.")
         return line_edit
 
+    def _update_input_indicators(self, row_layout: QVBoxLayout) -> None:
+        directory_text = self._input_line_edit(row_layout).text().strip()
+        details_layout = row_layout.itemAt(1).layout()
+        if details_layout is None:
+            raise RuntimeError("An input row details layout is missing.")
+
+        qty_edit = details_layout.itemAt(2).widget()
+        duration_edit = details_layout.itemAt(5).widget()
+        if not isinstance(qty_edit, QLineEdit) or not isinstance(
+            duration_edit, QLineEdit
+        ):
+            raise RuntimeError("The input row indicators are missing.")
+
+        directory = Path(directory_text).expanduser() if directory_text else None
+        if directory is None or not directory.is_dir():
+            qty_edit.setText("?")
+            duration_edit.setText("?")
+            duration_edit.setToolTip("")
+            return
+
+        result = analyze_mp3_directory(directory)
+        qty_edit.setText(str(result.file_count))
+        duration_text = format_duration(result.duration_seconds)
+        if result.unreadable_count:
+            duration_text += f" (+{result.unreadable_count} ill.)"
+            duration_edit.setToolTip(
+                f"{result.unreadable_count} fichier(s) MP3 n'ont pas de durée lisible. "
+                "La durée affichée est partielle."
+            )
+        else:
+            duration_edit.setToolTip("")
+        duration_edit.setText(duration_text)
+
     def _configure_input_row(self, row_layout: QVBoxLayout, position: int) -> None:
         path_layout = row_layout.itemAt(0).layout()
         details_layout = row_layout.itemAt(1).layout()
@@ -214,6 +248,9 @@ class MainWindow(QMainWindow):
         duration_edit.setObjectName(f"lineEdit_dur_in_{position}")
         select_button.clicked.connect(
             lambda checked=False, target=line_edit: self._select_directory(target)
+        )
+        line_edit.textChanged.connect(
+            lambda _text, target=row_layout: self._update_input_indicators(target)
         )
         line_edit.textChanged.connect(self._update_forecast_status)
 

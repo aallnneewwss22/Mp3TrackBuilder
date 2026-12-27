@@ -7,6 +7,8 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from mp3trackbuilder.mp3_analysis import collect_mp3_files
+
 
 class DistributionError(ValueError):
     """Raised when distribution preconditions are not satisfied."""
@@ -33,22 +35,6 @@ class DistributionResult:
     failed_files: list[Path] = field(default_factory=list)
     output_counts: list[int] = field(default_factory=list)
     output_directories: list[Path] = field(default_factory=list)
-
-
-def _collect_mp3_files(directory: Path) -> list[Path]:
-    """Collect MP3 files recursively, sorted alphabetically by relative path."""
-    files = [
-        path
-        for path in directory.rglob("*")
-        if path.is_file() and path.suffix.lower() == ".mp3"
-    ]
-    return sorted(
-        files,
-        key=lambda path: (
-            path.name.casefold(),
-            path.relative_to(directory).as_posix().casefold(),
-        ),
-    )
 
 
 def _validate_directories(
@@ -128,7 +114,7 @@ def distribute_mp3_files(
     ]
     _validate_directories(sources, outputs, files_per_output_directory)
 
-    source_files = [_collect_mp3_files(directory) for directory in sources]
+    source_files = [collect_mp3_files(directory) for directory in sources]
     progress = [
         SourceProgress(directory=directory, available=len(files))
         for directory, files in zip(sources, source_files)

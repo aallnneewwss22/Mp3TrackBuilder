@@ -73,12 +73,21 @@ Les noms des objets dynamiques conservent la convention existante :
 `verticalLayout_in_{n}` pour le bloc, `horizontalLayout_in_{n}` pour la
 sélection du répertoire, puis `label_in_{n}`, `lineEdit_in_{n}` et
 `pushButton_select_in_{n}`. Les champs complémentaires sont nommés
-`lineEdit_qty_in_{n}` et `lineEdit_dur_in_{n}`. Les champs Qty et Dur sont
-des valeurs calculées, et non des paramètres utilisateur. Elles sont donc
-volontairement exclues de QSettings : elles ne sont ni sauvegardées ni
-restaurées. La future fonctionnalité de calcul devra les recalculer au démarrage
-de l'application ou lors du rechargement des répertoires sources. Aucun
-traitement métier de ces valeurs n'est introduit dans cette évolution.
+`lineEdit_qty_in_{n}` et `lineEdit_dur_in_{n}`. Les champs Qty et Dur sont des valeurs calculées, et non des paramètres
+utilisateur. Ils sont donc volontairement exclus de QSettings : ils ne sont ni
+sauvegardés ni restaurés. À chaque modification d'un chemin source et après la
+restauration des chemins au démarrage, l'application recalcule ces indicateurs
+à partir du contenu réel du répertoire. Le parcours est récursif et reconnaît
+l'extension `.mp3` sans distinction de casse.
+
+Qty indique le nombre de fichiers MP3 trouvés. Dur affiche la somme de leurs
+durées au format `HH:MM:SS`. La bibliothèque Mutagen lit les informations de
+durée directement dans les fichiers, sans dépendance à un exécutable externe.
+Un fichier MP3 dont la durée ne peut pas être lue reste compté dans Qty, mais
+n'est pas inclus dans le total Dur. Le champ Dur indique alors le nombre de
+durées illisibles et précise dans son infobulle que le total est partiel.
+Lorsque le chemin est vide ou ne désigne plus un répertoire existant, les deux
+indicateurs reprennent leur valeur inconnue `?`.
 
 ## Fidélité des lignes dynamiques
 

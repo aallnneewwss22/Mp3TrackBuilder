@@ -22,6 +22,7 @@ classifiers = [
 ]
 dependencies = [
     "PySide6>=6.8",
+    "mutagen>=1.47",
 ]
 
 [project.urls]
