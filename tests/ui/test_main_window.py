@@ -64,7 +64,8 @@ def test_input_row_count_tracks_input_spin_box(qtbot):
             QHBoxLayout, f"horizontalLayout_details_in_{position}"
         )
         assert row_layout is not None
-        assert row_layout.count() == 2
+        assert row_layout.count() == 3
+        assert row_layout.itemAt(2).spacerItem() is not None
         assert path_layout is not None
         assert details_layout is not None
 
@@ -98,6 +99,59 @@ def test_input_row_count_tracks_input_spin_box(qtbot):
     spin_box_in.setValue(1)
     assert window.findChild(QVBoxLayout, "verticalLayout_in_2") is None
     assert window.findChild(QVBoxLayout, "verticalLayout_in_1") is not None
+
+
+def test_dynamic_input_rows_preserve_designer_properties(qtbot):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    assert spin_box_in is not None
+    spin_box_in.setValue(2)
+
+    template_button = window.findChild(QPushButton, "pushButton_select_in_1")
+    dynamic_button = window.findChild(QPushButton, "pushButton_select_in_2")
+    template_qty = window.findChild(QLineEdit, "lineEdit_qty_in_1")
+    dynamic_qty = window.findChild(QLineEdit, "lineEdit_qty_in_2")
+    template_duration = window.findChild(QLineEdit, "lineEdit_dur_in_1")
+    dynamic_duration = window.findChild(QLineEdit, "lineEdit_dur_in_2")
+    template_row = window.findChild(QVBoxLayout, "verticalLayout_in_1")
+    dynamic_row = window.findChild(QVBoxLayout, "verticalLayout_in_2")
+
+    assert template_button is not None
+    assert dynamic_button is not None
+    assert dynamic_button.font() == template_button.font()
+    assert dynamic_button.font().bold()
+    assert template_qty is not None
+    assert dynamic_qty is not None
+    assert dynamic_qty.maximumSize() == template_qty.maximumSize()
+    assert template_duration is not None
+    assert dynamic_duration is not None
+    assert dynamic_duration.maximumSize() == template_duration.maximumSize()
+    assert template_row is not None
+    assert dynamic_row is not None
+    assert dynamic_row.contentsMargins() == template_row.contentsMargins()
+    assert dynamic_row.spacing() == template_row.spacing()
+    assert dynamic_row.sizeConstraint() == template_row.sizeConstraint()
+    assert (
+        dynamic_row.itemAt(2).spacerItem().sizeHint()
+        == template_row.itemAt(2).spacerItem().sizeHint()
+    )
+
+    template_path = template_row.itemAt(0).layout()
+    dynamic_path = dynamic_row.itemAt(0).layout()
+    template_details = template_row.itemAt(1).layout()
+    dynamic_details = dynamic_row.itemAt(1).layout()
+    assert template_path is not None
+    assert dynamic_path is not None
+    assert template_details is not None
+    assert dynamic_details is not None
+    assert dynamic_path.contentsMargins() == template_path.contentsMargins()
+    assert dynamic_path.spacing() == template_path.spacing()
+    assert dynamic_path.sizeConstraint() == template_path.sizeConstraint()
+    assert dynamic_details.contentsMargins() == template_details.contentsMargins()
+    assert dynamic_details.spacing() == template_details.spacing()
+    assert dynamic_details.sizeConstraint() == template_details.sizeConstraint()
 
 
 def test_output_row_count_tracks_output_spin_box(qtbot):
@@ -136,6 +190,37 @@ def test_output_row_count_tracks_output_spin_box(qtbot):
     spin_box_out.setValue(1)
     assert window.findChild(QHBoxLayout, "horizontalLayout_out_2") is None
     assert window.findChild(QHBoxLayout, "horizontalLayout_out_1") is not None
+
+
+def test_dynamic_output_rows_preserve_designer_properties(qtbot):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    assert spin_box_out is not None
+    spin_box_out.setValue(2)
+
+    template_label = window.findChild(QLabel, "label_out_1")
+    dynamic_label = window.findChild(QLabel, "label_out_2")
+    template_button = window.findChild(QPushButton, "pushButton_select_out_1")
+    dynamic_button = window.findChild(QPushButton, "pushButton_select_out_2")
+    template_layout = window.findChild(QHBoxLayout, "horizontalLayout_out_1")
+    dynamic_layout = window.findChild(QHBoxLayout, "horizontalLayout_out_2")
+
+    assert template_label is not None
+    assert dynamic_label is not None
+    assert dynamic_label.autoFillBackground() == template_label.autoFillBackground()
+    assert dynamic_label.autoFillBackground()
+    assert dynamic_label.frameShadow() == template_label.frameShadow()
+    assert template_button is not None
+    assert dynamic_button is not None
+    assert dynamic_button.font() == template_button.font()
+    assert dynamic_button.font().bold()
+    assert template_layout is not None
+    assert dynamic_layout is not None
+    assert dynamic_layout.contentsMargins() == template_layout.contentsMargins()
+    assert dynamic_layout.spacing() == template_layout.spacing()
+    assert dynamic_layout.sizeConstraint() == template_layout.sizeConstraint()
 
 
 def test_select_button_sets_selected_directory(qtbot, monkeypatch, tmp_path):
