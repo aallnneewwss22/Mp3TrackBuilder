@@ -159,6 +159,7 @@ class DistributionReportDialog(QDialog):
             self.exhausted_list.setObjectName("exhaustedSourcesList")
             for directory in result.exhausted_sources:
                 self.exhausted_list.addItem(str(directory))
+            self._fit_list_height_to_contents(self.exhausted_list)
             exhausted_layout.addWidget(self.exhausted_list)
             content_layout.addWidget(exhausted_group)
         else:
@@ -200,6 +201,28 @@ class DistributionReportDialog(QDialog):
         header_height = table.horizontalHeader().sizeHint().height()
         rows_height = sum(table.rowHeight(row) for row in range(table.rowCount()))
         table.setFixedHeight(header_height + rows_height + 2 * table.frameWidth() + 2)
+
+    @staticmethod
+    def _fit_list_height_to_contents(widget: QListWidget) -> None:
+        """Fit an anomaly list to the height of its actual rows."""
+        widget.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        rows_height = sum(
+            max(widget.sizeHintForRow(row), widget.fontMetrics().height() + 4)
+            for row in range(widget.count())
+        )
+        widget.setFixedHeight(rows_height + 2 * widget.frameWidth() + 2)
+
+    @staticmethod
+    def _fit_text_height_to_contents(widget: QPlainTextEdit) -> None:
+        """Fit a non-wrapping anomaly text area to its actual lines."""
+        line_height = widget.fontMetrics().lineSpacing()
+        document_margin = widget.document().documentMargin()
+        text_height = (
+            widget.document().blockCount() * line_height + 2 * document_margin
+        )
+        widget.setFixedHeight(
+            int(text_height) + 2 * widget.frameWidth() + 4
+        )
 
     @staticmethod
     def _add_summary_card(
