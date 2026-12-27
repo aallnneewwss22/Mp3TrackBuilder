@@ -171,8 +171,12 @@ class DistributionReportDialog(QDialog):
             self.copy_errors_view = QPlainTextEdit()
             self.copy_errors_view.setObjectName("copyErrorsView")
             self.copy_errors_view.setReadOnly(True)
+            self.copy_errors_view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+            self.copy_errors_view.setVerticalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+            )
             self.copy_errors_view.setPlainText("\n".join(result.copy_errors))
-            self.copy_errors_view.setMinimumHeight(100)
+            self._fit_text_height_to_contents(self.copy_errors_view)
             errors_layout.addWidget(self.copy_errors_view)
             content_layout.addWidget(errors_group)
         else:
