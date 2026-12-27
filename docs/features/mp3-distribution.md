@@ -66,7 +66,8 @@ Chaque ligne de répertoire source reprend désormais la structure complète du
 layout `verticalLayout_2` défini dans Qt Designer. Elle comprend la ligne de
 sélection du répertoire ainsi que la ligne des indicateurs `Qty` et `Dur`.
 Le compteur `spinBox_in` pilote la création et la suppression de ces blocs
-complets.
+complets. L'espaceur vertical qui suit ce layout dans son parent reste commun
+aux lignes et n'est pas dupliqué.
 
 Les noms des objets dynamiques conservent la convention existante :
 `verticalLayout_in_{n}` pour le bloc, `horizontalLayout_in_{n}` pour la
@@ -87,9 +88,8 @@ reprennent les propriétés explicitement définies dans Qt Designer pour leurs
 de sélection, les propriétés de présentation du libellé de destination,
 les dimensions maximales des champs Qty et Dur, ainsi que les marges,
 espacements, contraintes et facteurs d'étirement des layouts concernés.
-Les espacements de la ligne source, y compris son espaceur vertical final,
-sont également reproduits. Les textes et les noms d'objets restent adaptés à
-la position de chaque ligne.
+Les espacements internes de la ligne source sont également reproduits. Les
+textes et les noms d'objets restent adaptés à la position de chaque ligne.
 
 ## Architecture
 
