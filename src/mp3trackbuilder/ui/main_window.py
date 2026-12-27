@@ -274,7 +274,6 @@ class MainWindow(QMainWindow):
 
         row_layout.addLayout(path_layout)
         row_layout.addLayout(details_layout)
-        row_layout.addItem(self._clone_spacer(template_row.itemAt(2).spacerItem()))
         self._copy_layout_properties(template_row, row_layout)
         self._copy_layout_properties(template_path_layout, path_layout)
         self._copy_layout_properties(template_details_layout, details_layout)
