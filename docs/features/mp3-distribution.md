@@ -46,6 +46,18 @@ Il signale également les sources épuisées avant les autres ainsi que les
 erreurs de copie. Les échecs de copie sont distingués des excédents dus à une
 capacité totale insuffisante.
 
+## Présentation du bilan
+
+Après une distribution, une boîte de dialogue dédiée présente les résultats
+dans une vue structurée : indicateur de statut, cartes récapitulatives, tableau
+des quantités disponibles et copiées par source, puis sections séparées pour
+les sources épuisées et les erreurs de copie. Le contenu défilant permet de
+conserver une lecture confortable lorsque les chemins ou les listes d'erreurs
+sont longs.
+
+Les erreurs qui empêchent de démarrer la distribution restent présentées dans
+une boîte d'avertissement distincte.
+
 ## Architecture
 
 L'algorithme et ses structures de résultat résident dans
