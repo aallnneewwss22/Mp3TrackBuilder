@@ -40,12 +40,14 @@ protège également contre un fichier créé simultanément par un autre process
 Le bilan affiche le nombre total de fichiers copiés, le nombre de fichiers
 restés sans distribution faute de capacité, le nombre de destinations utilisées
 et, pour chaque source, le nombre de fichiers copiés par rapport au nombre
-disponible. Le détail par destination indique le chemin de chaque répertoire,
-le nombre de fichiers copiés et la durée totale des fichiers effectivement
-copiés dans cette destination. La durée est cumulée après chaque copie réussie,
-à partir du fichier présent en destination, et affichée au format `HH:MM:SS`.
-Les fichiers dont la durée est illisible restent comptés parmi les copies ; leur
-nombre est indiqué et la durée affichée est signalée comme partielle.
+disponible. Pour chaque source, le bilan indique également la durée totale des
+fichiers effectivement copiés depuis ce répertoire. Ce sous-total est actualisé
+après chaque copie réussie. Le détail par destination indique le chemin de
+chaque répertoire, le nombre de fichiers copiés et leur durée totale. Les
+durées sont lues dans les fichiers copiés et affichées au format `HH:MM:SS`.
+Un fichier dont la durée est illisible reste compté parmi les copies ; son
+nombre est indiqué dans le bilan concerné et la durée affichée est signalée
+comme partielle.
 
 Il signale également les sources épuisées avant les autres ainsi que les
 erreurs de copie. Les échecs de copie sont distingués des excédents dus à une
@@ -55,8 +57,9 @@ capacité totale insuffisante.
 
 Après une distribution, une boîte de dialogue dédiée présente les résultats
 dans une vue structurée : indicateur de statut, cartes récapitulatives, tableau
-des quantités disponibles et copiées par source, tableau du nombre de fichiers
-et de la durée totale copiés dans chaque destination, puis sections séparées
+des quantités disponibles et copiées ainsi que de la durée totale copiée par
+source, tableau du nombre de fichiers et de la durée totale copiés dans chaque
+destination, puis sections séparées
 pour les sources épuisées et les erreurs de copie. Le contenu défilant permet de
 conserver une lecture confortable lorsque les chemins ou les listes d'erreurs
 sont longs.
