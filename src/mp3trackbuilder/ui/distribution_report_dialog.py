@@ -121,8 +121,7 @@ class DistributionReportDialog(QDialog):
             self.source_table.setItem(row, 0, directory_item)
             self.source_table.setItem(row, 1, QTableWidgetItem(str(source.available)))
             self.source_table.setItem(row, 2, QTableWidgetItem(str(source.copied)))
-        table_height = min(240, max(90, 34 * len(result.sources) + 38))
-        self.source_table.setMinimumHeight(table_height)
+        self._fit_table_height_to_contents(self.source_table)
         sources_layout.addWidget(self.source_table)
         content_layout.addWidget(sources_group)
 
@@ -149,10 +148,7 @@ class DistributionReportDialog(QDialog):
             directory_item.setToolTip(str(directory))
             self.destination_table.setItem(row, 0, directory_item)
             self.destination_table.setItem(row, 1, QTableWidgetItem(str(copied)))
-        destination_table_height = min(
-            240, max(90, 34 * len(result.output_directories) + 38)
-        )
-        self.destination_table.setMinimumHeight(destination_table_height)
+        self._fit_table_height_to_contents(self.destination_table)
         destinations_layout.addWidget(self.destination_table)
         content_layout.addWidget(destinations_group)
 
@@ -195,6 +191,15 @@ class DistributionReportDialog(QDialog):
         buttons.rejected.connect(self.accept)
         buttons.accepted.connect(self.accept)
         main_layout.addWidget(buttons)
+
+    @staticmethod
+    def _fit_table_height_to_contents(table: QTableWidget) -> None:
+        """Fit a report table to its header and visible rows."""
+        table.resizeRowsToContents()
+        table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        header_height = table.horizontalHeader().sizeHint().height()
+        rows_height = sum(table.rowHeight(row) for row in range(table.rowCount()))
+        table.setFixedHeight(header_height + rows_height + 2 * table.frameWidth() + 2)
 
     @staticmethod
     def _add_summary_card(
