@@ -119,9 +119,7 @@ class DistributionReportDialog(QDialog):
             directory_item = QTableWidgetItem(str(source.directory))
             directory_item.setToolTip(str(source.directory))
             self.source_table.setItem(row, 0, directory_item)
-            self.source_table.setItem(
-                row, 1, QTableWidgetItem(str(source.available))
-            )
+            self.source_table.setItem(row, 1, QTableWidgetItem(str(source.available)))
             self.source_table.setItem(row, 2, QTableWidgetItem(str(source.copied)))
         table_height = min(240, max(90, 34 * len(result.sources) + 38))
         self.source_table.setMinimumHeight(table_height)
@@ -141,9 +139,7 @@ class DistributionReportDialog(QDialog):
             self.exhausted_list = None
 
         if result.copy_errors:
-            errors_group = QGroupBox(
-                f"Erreurs de copie ({len(result.copy_errors)})"
-            )
+            errors_group = QGroupBox(f"Erreurs de copie ({len(result.copy_errors)})")
             errors_layout = QVBoxLayout(errors_group)
             self.copy_errors_view = QPlainTextEdit()
             self.copy_errors_view.setObjectName("copyErrorsView")
