@@ -5,7 +5,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QIODevice
+from PySide6.QtCore import QFile, QIODevice, Qt
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -15,6 +15,8 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QSizePolicy,
+    QSpacerItem,
     QSpinBox,
     QVBoxLayout,
 )
@@ -77,7 +79,7 @@ class MainWindow(QMainWindow):
         )
 
         self._input_rows_layout = self.findChild(QVBoxLayout, "verticalLayoutIN")
-        first_input_layout = self.findChild(QHBoxLayout, "horizontalLayout_2")
+        first_input_layout = self.findChild(QVBoxLayout, "verticalLayout_2")
         spin_box_in = self.findChild(QSpinBox, "spinBox_in")
 
         if (
@@ -88,8 +90,8 @@ class MainWindow(QMainWindow):
             raise RuntimeError("The input rows UI is incomplete.")
 
         self._restore_spin_box(spin_box_in, INPUT_COUNT_KEY)
-        first_input_layout.setObjectName("horizontalLayout_in_1")
-        self._input_rows: list[QHBoxLayout] = [first_input_layout]
+        first_input_layout.setObjectName("verticalLayout_in_1")
+        self._input_rows: list[QVBoxLayout] = [first_input_layout]
         self._configure_input_row(first_input_layout, 1)
         spin_box_in.valueChanged.connect(self._sync_input_rows)
         self._sync_input_rows(spin_box_in.value())
@@ -121,7 +123,9 @@ class MainWindow(QMainWindow):
         self._restore_directory_paths(self._output_rows, output_directory_key)
         self._restoring_settings = False
 
-        for row_layout in (*self._input_rows, *self._output_rows):
+        for row_layout in self._input_rows:
+            self._input_line_edit(row_layout).textChanged.connect(self._save_settings)
+        for row_layout in self._output_rows:
             row_layout.itemAt(1).widget().textChanged.connect(self._save_settings)
 
         spin_box_in.valueChanged.connect(self._save_settings)
@@ -158,40 +162,101 @@ class MainWindow(QMainWindow):
         spin_box.setValue(restored_value)
 
     def _restore_directory_paths(
-        self, rows: list[QHBoxLayout], key_factory: Callable[[int], str]
+        self, rows: list[QVBoxLayout] | list[QHBoxLayout], key_factory: Callable[[int], str]
     ) -> None:
         for position, row_layout in enumerate(rows, start=1):
             stored_path = self._settings_store.value(key_factory(position))
             if isinstance(stored_path, str):
-                row_layout.itemAt(1).widget().setText(stored_path)
+                line_edit = (
+                    self._input_line_edit(row_layout)
+                    if isinstance(row_layout, QVBoxLayout)
+                    else row_layout.itemAt(1).widget()
+                )
+                line_edit.setText(stored_path)
 
-    def _configure_input_row(self, row_layout: QHBoxLayout, position: int) -> None:
-        label = row_layout.itemAt(0).widget()
-        line_edit = row_layout.itemAt(1).widget()
-        select_button = row_layout.itemAt(2).widget()
+    @staticmethod
+    def _input_line_edit(row_layout: QVBoxLayout) -> QLineEdit:
+        line_edit = row_layout.findChild(
+            QLineEdit, row_layout.objectName().replace("verticalLayout", "lineEdit")
+        )
+        if line_edit is None:
+            raise RuntimeError("An input directory line edit is missing.")
+        return line_edit
 
+    def _configure_input_row(self, row_layout: QVBoxLayout, position: int) -> None:
+        path_layout = row_layout.itemAt(0).layout()
+        details_layout = row_layout.itemAt(1).layout()
+        if path_layout is None or details_layout is None:
+            raise RuntimeError("An input row must contain path and details layouts.")
+
+        label = path_layout.itemAt(0).widget()
+        line_edit = path_layout.itemAt(1).widget()
+        select_button = path_layout.itemAt(2).widget()
+        qty_label = details_layout.itemAt(1).widget()
+        qty_edit = details_layout.itemAt(2).widget()
+        duration_label = details_layout.itemAt(4).widget()
+        duration_edit = details_layout.itemAt(5).widget()
+
+        row_layout.setObjectName(f"verticalLayout_in_{position}")
+        path_layout.setObjectName(f"horizontalLayout_in_{position}")
+        details_layout.setObjectName(f"horizontalLayout_details_in_{position}")
         label.setObjectName(f"label_in_{position}")
         label.setText(f"Répertoire source {position}")
         line_edit.setObjectName(f"lineEdit_in_{position}")
         line_edit.setPlaceholderText(f"Chemin du répertoire source {position}")
         select_button.setObjectName(f"pushButton_select_in_{position}")
         select_button.setText(f"Choisir {position}…")
+        qty_label.setObjectName(f"label_qty_in_{position}")
+        qty_edit.setObjectName(f"lineEdit_qty_in_{position}")
+        duration_label.setObjectName(f"label_dur_in_{position}")
+        duration_edit.setObjectName(f"lineEdit_dur_in_{position}")
         select_button.clicked.connect(
             lambda checked=False, target=line_edit: self._select_directory(target)
         )
         line_edit.textChanged.connect(self._update_forecast_status)
 
-    def _create_input_row(self, position: int) -> QHBoxLayout:
-        row_layout = QHBoxLayout()
-        row_layout.setObjectName(f"horizontalLayout_in_{position}")
+    def _create_input_row(self, position: int) -> QVBoxLayout:
+        row_layout = QVBoxLayout()
+        row_layout.setObjectName(f"verticalLayout_in_{position}")
 
-        label = QLabel(f"Répertoire source {position}")
+        path_layout = QHBoxLayout()
+        path_layout.setObjectName(f"horizontalLayout_in_{position}")
+        label = QLabel()
         line_edit = QLineEdit()
         select_button = QPushButton()
+        path_layout.addWidget(label)
+        path_layout.addWidget(line_edit, 1)
+        path_layout.addWidget(select_button)
 
-        row_layout.addWidget(label)
-        row_layout.addWidget(line_edit, 1)
-        row_layout.addWidget(select_button)
+        details_layout = QHBoxLayout()
+        details_layout.setObjectName(f"horizontalLayout_details_in_{position}")
+        details_layout.setContentsMargins(0, 0, 0, 20)
+        details_layout.addItem(
+            QSpacerItem(
+                40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum
+            )
+        )
+        qty_label = QLabel("Qty:")
+        qty_edit = QLineEdit()
+        qty_edit.setMaximumWidth(50)
+        details_layout.addWidget(qty_label)
+        details_layout.addWidget(qty_edit)
+        details_layout.addItem(
+            QSpacerItem(40, 20, QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
+        )
+        duration_label = QLabel("Dur:")
+        duration_edit = QLineEdit()
+        duration_edit.setMaximumWidth(50)
+        details_layout.addWidget(duration_label)
+        details_layout.addWidget(duration_edit)
+        details_layout.addItem(
+            QSpacerItem(
+                40, 20, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum
+            )
+        )
+
+        row_layout.addLayout(path_layout)
+        row_layout.addLayout(details_layout)
         self._configure_input_row(row_layout, position)
         line_edit.textChanged.connect(self._save_settings)
         return row_layout
@@ -209,14 +274,21 @@ class MainWindow(QMainWindow):
             layout_index = self._input_rows_layout.indexOf(row_layout)
             self._input_rows_layout.takeAt(layout_index)
             row_layout.setParent(None)
-
             while row_layout.count():
                 item = row_layout.takeAt(0)
+                child_layout = item.layout()
+                if child_layout is not None:
+                    while child_layout.count():
+                        child_item = child_layout.takeAt(0)
+                        widget = child_item.widget()
+                        if widget is not None:
+                            widget.setParent(None)
+                            widget.deleteLater()
+                    child_layout.deleteLater()
                 widget = item.widget()
                 if widget is not None:
                     widget.setParent(None)
                     widget.deleteLater()
-
             row_layout.deleteLater()
 
     def _configure_output_row(self, row_layout: QHBoxLayout, position: int) -> None:
@@ -280,7 +352,9 @@ class MainWindow(QMainWindow):
 
     def _all_directory_line_edits(self) -> list[QLineEdit]:
         line_edits = []
-        for row_layout in (*self._input_rows, *self._output_rows):
+        for row_layout in self._input_rows:
+            line_edits.append(self._input_line_edit(row_layout))
+        for row_layout in self._output_rows:
             line_edits.append(row_layout.itemAt(1).widget())
         return line_edits
 
@@ -382,7 +456,7 @@ class MainWindow(QMainWindow):
 
         for position, row_layout in enumerate(self._input_rows, start=1):
             self._settings_store.set_value(
-                input_directory_key(position), row_layout.itemAt(1).widget().text()
+                input_directory_key(position), self._input_line_edit(row_layout).text()
             )
         for position, row_layout in enumerate(self._output_rows, start=1):
             self._settings_store.set_value(
@@ -401,9 +475,9 @@ class MainWindow(QMainWindow):
 
     def _execute_distribution(self) -> None:
         source_directories = [
-            Path(row_layout.itemAt(1).widget().text()).expanduser()
+            Path(self._input_line_edit(row_layout).text()).expanduser()
             for row_layout in self._input_rows
-            if row_layout.itemAt(1).widget().text().strip()
+            if self._input_line_edit(row_layout).text().strip()
         ]
         output_directories = [
             Path(row_layout.itemAt(1).widget().text()).expanduser()
@@ -431,7 +505,7 @@ class MainWindow(QMainWindow):
         total_mp3_files = 0
         input_directory_count = 0
         for row_layout in self._input_rows:
-            directory_text = row_layout.itemAt(1).widget().text().strip()
+            directory_text = self._input_line_edit(row_layout).text().strip()
             if not directory_text:
                 continue
 
