@@ -161,7 +161,6 @@ def test_distribution_reports_copy_errors_and_removes_partial_files(
     assert list(output.iterdir()) == []
 
 
-
 def test_distribution_accumulates_durations_per_output_directory(
     tmp_path, monkeypatch
 ):
@@ -179,7 +178,7 @@ def test_distribution_accumulates_durations_per_output_directory(
     monkeypatch.setattr(
         distribution,
         "read_mp3_duration",
-        lambda path: durations[path.name],
+        lambda path: durations[path.name.split(" - ", 1)[1]],
     )
 
     result = distribute_mp3_files([source], [output_one, output_two], 2)
