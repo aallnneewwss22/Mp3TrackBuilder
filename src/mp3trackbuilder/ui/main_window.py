@@ -260,11 +260,6 @@ class MainWindow(QMainWindow):
 
         row_layout.addLayout(path_layout)
         row_layout.addLayout(details_layout)
-        row_layout.addItem(
-            QSpacerItem(
-                20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding
-            )
-        )
         self._configure_input_row(row_layout, position)
         line_edit.textChanged.connect(self._save_settings)
         return row_layout
