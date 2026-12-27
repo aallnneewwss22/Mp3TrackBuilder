@@ -246,9 +246,7 @@ class MainWindow(QMainWindow):
         ):
             raise RuntimeError("The input row template widgets are incomplete.")
 
-        self._copy_widget_properties(
-            template_select_button, select_button, ("font",)
-        )
+        self._copy_widget_properties(template_select_button, select_button, ("font",))
 
         details_layout = QHBoxLayout()
         details_layout.setObjectName(f"horizontalLayout_details_in_{position}")
@@ -257,9 +255,7 @@ class MainWindow(QMainWindow):
         )
         qty_label = QLabel("Qty:")
         qty_edit = QLineEdit()
-        self._copy_widget_properties(
-            template_qty_edit, qty_edit, ("maximumSize",)
-        )
+        self._copy_widget_properties(template_qty_edit, qty_edit, ("maximumSize",))
         details_layout.addWidget(qty_label)
         details_layout.addWidget(qty_edit)
         details_layout.addItem(
@@ -287,7 +283,9 @@ class MainWindow(QMainWindow):
         return row_layout
 
     @staticmethod
-    def _copy_widget_properties(source, target, property_names: tuple[str, ...]) -> None:
+    def _copy_widget_properties(
+        source, target, property_names: tuple[str, ...]
+    ) -> None:
         for property_name in property_names:
             if not target.setProperty(property_name, source.property(property_name)):
                 raise RuntimeError(f"Unable to copy widget property: {property_name}")
