@@ -40,8 +40,12 @@ protège également contre un fichier créé simultanément par un autre process
 Le bilan affiche le nombre total de fichiers copiés, le nombre de fichiers
 restés sans distribution faute de capacité, le nombre de destinations utilisées
 et, pour chaque source, le nombre de fichiers copiés par rapport au nombre
-disponible. Le détail par destination indique le chemin de chaque répertoire
-et le nombre de fichiers qui y ont été copiés.
+disponible. Le détail par destination indique le chemin de chaque répertoire,
+le nombre de fichiers copiés et la durée totale des fichiers effectivement
+copiés dans cette destination. La durée est cumulée après chaque copie réussie,
+à partir du fichier présent en destination, et affichée au format `HH:MM:SS`.
+Les fichiers dont la durée est illisible restent comptés parmi les copies ; leur
+nombre est indiqué et la durée affichée est signalée comme partielle.
 
 Il signale également les sources épuisées avant les autres ainsi que les
 erreurs de copie. Les échecs de copie sont distingués des excédents dus à une
@@ -52,8 +56,8 @@ capacité totale insuffisante.
 Après une distribution, une boîte de dialogue dédiée présente les résultats
 dans une vue structurée : indicateur de statut, cartes récapitulatives, tableau
 des quantités disponibles et copiées par source, tableau du nombre de fichiers
-copiés dans chaque destination, puis sections séparées pour les sources épuisées
-et les erreurs de copie. Le contenu défilant permet de
+et de la durée totale copiés dans chaque destination, puis sections séparées
+pour les sources épuisées et les erreurs de copie. Le contenu défilant permet de
 conserver une lecture confortable lorsque les chemins ou les listes d'erreurs
 sont longs.
 

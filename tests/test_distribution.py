@@ -159,3 +159,31 @@ def test_distribution_reports_copy_errors_and_removes_partial_files(
     assert result.failed_files == [source / "one.mp3"]
     assert len(result.copy_errors) == 1
     assert list(output.iterdir()) == []
+
+
+
+def test_distribution_accumulates_durations_per_output_directory(
+    tmp_path, monkeypatch
+):
+    from mp3trackbuilder import distribution
+
+    source = make_source(
+        tmp_path / "source", ["first.mp3", "unreadable.mp3", "last.mp3"]
+    )
+    output_one = tmp_path / "output_one"
+    output_two = tmp_path / "output_two"
+    output_one.mkdir()
+    output_two.mkdir()
+
+    durations = {"first.mp3": 61.2, "unreadable.mp3": None, "last.mp3": 3661.0}
+    monkeypatch.setattr(
+        distribution,
+        "read_mp3_duration",
+        lambda path: durations[path.name],
+    )
+
+    result = distribute_mp3_files([source], [output_one, output_two], 2)
+
+    assert result.output_counts == [2, 1]
+    assert result.output_duration_seconds == pytest.approx([61.2, 3661.0])
+    assert result.output_unreadable_duration_counts == [1, 0]

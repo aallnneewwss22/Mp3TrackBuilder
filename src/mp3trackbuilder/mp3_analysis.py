@@ -35,6 +35,18 @@ def collect_mp3_files(directory: Path) -> list[Path]:
     )
 
 
+def read_mp3_duration(path: Path) -> float | None:
+    """Return an MP3 duration in seconds, or None when it cannot be read."""
+    try:
+        audio = MP3(path)
+        duration = audio.info.length
+        if not math.isfinite(duration) or duration < 0:
+            raise ValueError("Invalid MP3 duration")
+    except (MutagenError, OSError, EOFError, ValueError, TypeError, AttributeError):
+        return None
+    return duration
+
+
 def analyze_mp3_directory(directory: Path) -> Mp3AnalysisResult:
     """Count MP3 files and sum the duration of files with readable metadata."""
     files = collect_mp3_files(Path(directory))
@@ -42,12 +54,8 @@ def analyze_mp3_directory(directory: Path) -> Mp3AnalysisResult:
     unreadable_count = 0
 
     for path in files:
-        try:
-            audio = MP3(path)
-            duration = audio.info.length
-            if not math.isfinite(duration) or duration < 0:
-                raise ValueError("Invalid MP3 duration")
-        except (MutagenError, OSError, EOFError, ValueError, TypeError, AttributeError):
+        duration = read_mp3_duration(path)
+        if duration is None:
             unreadable_count += 1
         else:
             duration_seconds += duration
