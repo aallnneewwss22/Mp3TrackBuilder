@@ -903,3 +903,76 @@ def test_go_button_compacts_copy_error_details(qtbot, monkeypatch, tmp_path):
         + 4
     )
     assert report.findChild(QLabel, "failedFilesLabel") is not None
+
+
+def test_input_indicators_update_when_source_path_changes(qtbot, monkeypatch, tmp_path):
+    from mp3trackbuilder import mp3_analysis
+    from mp3trackbuilder.ui import main_window
+
+    source = tmp_path / "source"
+    source.mkdir()
+    analysis_calls = []
+
+    def fake_analysis(directory):
+        analysis_calls.append(directory)
+        return mp3_analysis.Mp3AnalysisResult(
+            file_count=4,
+            duration_seconds=3661.4,
+            unreadable_count=2,
+        )
+
+    monkeypatch.setattr(main_window, "analyze_mp3_directory", fake_analysis)
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    source_line_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    qty_edit = window.findChild(QLineEdit, "lineEdit_qty_in_1")
+    duration_edit = window.findChild(QLineEdit, "lineEdit_dur_in_1")
+    assert source_line_edit is not None
+    assert qty_edit is not None
+    assert duration_edit is not None
+
+    source_line_edit.setText(str(source))
+
+    assert analysis_calls == [source]
+    assert qty_edit.text() == "4"
+    assert duration_edit.text() == "01:01:01 (+2 ill.)"
+    assert "2 fichier(s)" in duration_edit.toolTip()
+    assert "partielle" in duration_edit.toolTip()
+
+
+def test_input_indicators_are_recalculated_after_settings_restoration(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder import mp3_analysis
+    from mp3trackbuilder.ui import main_window
+
+    source = tmp_path / "restored_source"
+    source.mkdir()
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(INPUT_COUNT_KEY, 1)
+    settings_store.set_value(input_directory_key(1), str(source))
+
+    analysis_calls = []
+
+    def fake_analysis(directory):
+        analysis_calls.append(directory)
+        return mp3_analysis.Mp3AnalysisResult(
+            file_count=3,
+            duration_seconds=120,
+            unreadable_count=0,
+        )
+
+    monkeypatch.setattr(main_window, "analyze_mp3_directory", fake_analysis)
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    qty_edit = window.findChild(QLineEdit, "lineEdit_qty_in_1")
+    duration_edit = window.findChild(QLineEdit, "lineEdit_dur_in_1")
+    assert qty_edit is not None
+    assert duration_edit is not None
+    assert analysis_calls == [source]
+    assert qty_edit.text() == "3"
+    assert duration_edit.text() == "00:02:00"
