@@ -121,8 +121,7 @@ class DistributionReportDialog(QDialog):
             self.source_table.setItem(row, 0, directory_item)
             self.source_table.setItem(row, 1, QTableWidgetItem(str(source.available)))
             self.source_table.setItem(row, 2, QTableWidgetItem(str(source.copied)))
-        table_height = min(240, max(90, 34 * len(result.sources) + 38))
-        self.source_table.setMinimumHeight(table_height)
+        self._fit_table_height_to_contents(self.source_table)
         sources_layout.addWidget(self.source_table)
         content_layout.addWidget(sources_group)
 
@@ -149,10 +148,7 @@ class DistributionReportDialog(QDialog):
             directory_item.setToolTip(str(directory))
             self.destination_table.setItem(row, 0, directory_item)
             self.destination_table.setItem(row, 1, QTableWidgetItem(str(copied)))
-        destination_table_height = min(
-            240, max(90, 34 * len(result.output_directories) + 38)
-        )
-        self.destination_table.setMinimumHeight(destination_table_height)
+        self._fit_table_height_to_contents(self.destination_table)
         destinations_layout.addWidget(self.destination_table)
         content_layout.addWidget(destinations_group)
 
@@ -163,6 +159,7 @@ class DistributionReportDialog(QDialog):
             self.exhausted_list.setObjectName("exhaustedSourcesList")
             for directory in result.exhausted_sources:
                 self.exhausted_list.addItem(str(directory))
+            self._fit_list_height_to_contents(self.exhausted_list)
             exhausted_layout.addWidget(self.exhausted_list)
             content_layout.addWidget(exhausted_group)
         else:
@@ -174,8 +171,12 @@ class DistributionReportDialog(QDialog):
             self.copy_errors_view = QPlainTextEdit()
             self.copy_errors_view.setObjectName("copyErrorsView")
             self.copy_errors_view.setReadOnly(True)
+            self.copy_errors_view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+            self.copy_errors_view.setVerticalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+            )
             self.copy_errors_view.setPlainText("\n".join(result.copy_errors))
-            self.copy_errors_view.setMinimumHeight(100)
+            self._fit_text_height_to_contents(self.copy_errors_view)
             errors_layout.addWidget(self.copy_errors_view)
             content_layout.addWidget(errors_group)
         else:
@@ -195,6 +196,33 @@ class DistributionReportDialog(QDialog):
         buttons.rejected.connect(self.accept)
         buttons.accepted.connect(self.accept)
         main_layout.addWidget(buttons)
+
+    @staticmethod
+    def _fit_table_height_to_contents(table: QTableWidget) -> None:
+        """Fit a report table to its header and visible rows."""
+        table.resizeRowsToContents()
+        table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        header_height = table.horizontalHeader().sizeHint().height()
+        rows_height = sum(table.rowHeight(row) for row in range(table.rowCount()))
+        table.setFixedHeight(header_height + rows_height + 2 * table.frameWidth() + 2)
+
+    @staticmethod
+    def _fit_list_height_to_contents(widget: QListWidget) -> None:
+        """Fit an anomaly list to the height of its actual rows."""
+        widget.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        rows_height = sum(
+            max(widget.sizeHintForRow(row), widget.fontMetrics().height() + 4)
+            for row in range(widget.count())
+        )
+        widget.setFixedHeight(rows_height + 2 * widget.frameWidth() + 2)
+
+    @staticmethod
+    def _fit_text_height_to_contents(widget: QPlainTextEdit) -> None:
+        """Fit a non-wrapping anomaly text area to its actual lines."""
+        line_height = widget.fontMetrics().lineSpacing()
+        document_margin = widget.document().documentMargin()
+        text_height = widget.document().blockCount() * line_height + 2 * document_margin
+        widget.setFixedHeight(int(text_height) + 2 * widget.frameWidth() + 4)
 
     @staticmethod
     def _add_summary_card(

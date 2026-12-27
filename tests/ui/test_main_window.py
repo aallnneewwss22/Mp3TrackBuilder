@@ -582,9 +582,34 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     report = reports[0]
     assert report.findChild(QLabel, "copiedTotal").text() == "2"
     assert report.source_table.rowCount() == 2
+    assert (
+        report.source_table.height()
+        == report.source_table.horizontalHeader().sizeHint().height()
+        + sum(
+            report.source_table.rowHeight(row)
+            for row in range(report.source_table.rowCount())
+        )
+        + 2 * report.source_table.frameWidth()
+        + 2
+    )
+    assert report.source_table.minimumHeight() == report.source_table.maximumHeight()
     assert report.source_table.item(0, 1).text() == "1"
     assert report.source_table.item(0, 2).text() == "1"
     assert report.destination_table.rowCount() == 1
+    assert (
+        report.destination_table.height()
+        == report.destination_table.horizontalHeader().sizeHint().height()
+        + sum(
+            report.destination_table.rowHeight(row)
+            for row in range(report.destination_table.rowCount())
+        )
+        + 2 * report.destination_table.frameWidth()
+        + 2
+    )
+    assert (
+        report.destination_table.minimumHeight()
+        == report.destination_table.maximumHeight()
+    )
     assert report.destination_table.item(0, 0).text() == str(output.resolve())
     assert report.destination_table.item(0, 1).text() == "2"
     assert report.findChild(QLabel, "distributionStatusLabel").property("status") == (
@@ -674,3 +699,65 @@ def test_go_button_reports_capacity_excess_and_exhausted_sources(
         "warning"
     )
     assert report.exhausted_list is not None
+    assert report.exhausted_list.minimumHeight() == (
+        report.exhausted_list.maximumHeight()
+    )
+    assert report.exhausted_list.height() == (
+        sum(
+            max(
+                report.exhausted_list.sizeHintForRow(row),
+                report.exhausted_list.fontMetrics().height() + 4,
+            )
+            for row in range(report.exhausted_list.count())
+        )
+        + 2 * report.exhausted_list.frameWidth()
+        + 2
+    )
+
+
+def test_go_button_compacts_copy_error_details(qtbot, monkeypatch, tmp_path):
+    from mp3trackbuilder import distribution
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    source = tmp_path / "source"
+    output = tmp_path / "output"
+    source.mkdir()
+    output.mkdir()
+    (source / "track.mp3").write_text("audio", encoding="utf-8")
+
+    window.findChild(QLineEdit, "lineEdit_in_1").setText(str(source))
+    window.findChild(QLineEdit, "lineEdit_out_1").setText(str(output))
+    window.findChild(QSpinBox, "spinBox_FPR").setValue(1)
+
+    def fail_copy(*args):
+        raise PermissionError("permission denied")
+
+    monkeypatch.setattr(distribution, "_copy_without_overwrite", fail_copy)
+
+    reports = []
+    monkeypatch.setattr(
+        main_window.DistributionReportDialog,
+        "exec",
+        lambda dialog: reports.append(dialog),
+    )
+
+    window.findChild(QPushButton, "pushButton_GO").click()
+
+    assert len(reports) == 1
+    report = reports[0]
+    assert report.copy_errors_view is not None
+    assert report.copy_errors_view.toPlainText()
+    assert report.copy_errors_view.minimumHeight() == (
+        report.copy_errors_view.maximumHeight()
+    )
+    assert report.copy_errors_view.height() == (
+        report.copy_errors_view.document().blockCount()
+        * report.copy_errors_view.fontMetrics().lineSpacing()
+        + int(2 * report.copy_errors_view.document().documentMargin())
+        + 2 * report.copy_errors_view.frameWidth()
+        + 4
+    )
+    assert report.findChild(QLabel, "failedFilesLabel") is not None
