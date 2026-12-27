@@ -1,0 +1,219 @@
+"""Structured Qt dialog presenting the result of an MP3 distribution."""
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QDialog,
+    QDialogButtonBox,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHeaderView,
+    QLabel,
+    QListWidget,
+    QPlainTextEdit,
+    QScrollArea,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from mp3trackbuilder.distribution import DistributionResult
+
+
+class DistributionReportDialog(QDialog):
+    """Display distribution totals, source progress, and exceptional situations."""
+
+    def __init__(self, result: DistributionResult, parent=None) -> None:
+        super().__init__(parent)
+        self.setObjectName("distributionReportDialog")
+        self.setWindowTitle("Bilan de la distribution")
+        self.setModal(True)
+        self.resize(760, 620)
+        self.setMinimumSize(620, 440)
+
+        has_warnings = bool(
+            result.excess_total or result.exhausted_sources or result.copy_errors
+        )
+
+        main_layout = QVBoxLayout(self)
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        main_layout.addWidget(scroll_area)
+
+        content = QWidget()
+        content_layout = QVBoxLayout(content)
+        content_layout.setContentsMargins(8, 8, 8, 8)
+        content_layout.setSpacing(14)
+        scroll_area.setWidget(content)
+
+        status_label = QLabel(
+            "Distribution terminée avec des points à signaler"
+            if has_warnings
+            else "Distribution terminée avec succès"
+        )
+        status_label.setObjectName("distributionStatusLabel")
+        status_label.setProperty("status", "warning" if has_warnings else "success")
+        status_label.setStyleSheet(
+            "QLabel {"
+            " padding: 12px;"
+            " border-radius: 6px;"
+            " font-size: 15px;"
+            " font-weight: bold;"
+            " background-color: #fff3cd;"
+            " color: #664d03;"
+            "}"
+            if has_warnings
+            else (
+                "QLabel {"
+                " padding: 12px;"
+                " border-radius: 6px;"
+                " font-size: 15px;"
+                " font-weight: bold;"
+                " background-color: #d1e7dd;"
+                " color: #0f5132;"
+                "}"
+            )
+        )
+        content_layout.addWidget(status_label)
+
+        summary_group = QGroupBox("Vue d'ensemble")
+        summary_layout = QGridLayout(summary_group)
+        self._add_summary_card(
+            summary_layout, 0, "Fichiers copiés", result.copied_total, "copiedTotal"
+        )
+        self._add_summary_card(
+            summary_layout,
+            1,
+            "Fichiers excédentaires",
+            result.excess_total,
+            "excessTotal",
+        )
+        used_output_count = sum(count > 0 for count in result.output_counts)
+        self._add_summary_card(
+            summary_layout,
+            2,
+            "Destinations utilisées",
+            used_output_count,
+            "usedOutputCount",
+        )
+        content_layout.addWidget(summary_group)
+
+        sources_group = QGroupBox("Détail par répertoire source")
+        sources_layout = QVBoxLayout(sources_group)
+        self.source_table = QTableWidget(len(result.sources), 3)
+        self.source_table.setObjectName("sourceProgressTable")
+        self.source_table.setHorizontalHeaderLabels(
+            ["Répertoire source", "Disponibles", "Copiés"]
+        )
+        self.source_table.verticalHeader().setVisible(False)
+        self.source_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.source_table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
+        self.source_table.setAlternatingRowColors(True)
+        header = self.source_table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        for row, source in enumerate(result.sources):
+            directory_item = QTableWidgetItem(str(source.directory))
+            directory_item.setToolTip(str(source.directory))
+            self.source_table.setItem(row, 0, directory_item)
+            self.source_table.setItem(row, 1, QTableWidgetItem(str(source.available)))
+            self.source_table.setItem(row, 2, QTableWidgetItem(str(source.copied)))
+        table_height = min(240, max(90, 34 * len(result.sources) + 38))
+        self.source_table.setMinimumHeight(table_height)
+        sources_layout.addWidget(self.source_table)
+        content_layout.addWidget(sources_group)
+
+        destinations_group = QGroupBox("Détail par répertoire de destination")
+        destinations_layout = QVBoxLayout(destinations_group)
+        self.destination_table = QTableWidget(len(result.output_directories), 2)
+        self.destination_table.setObjectName("destinationProgressTable")
+        self.destination_table.setHorizontalHeaderLabels(
+            ["Répertoire de destination", "Fichiers copiés"]
+        )
+        self.destination_table.verticalHeader().setVisible(False)
+        self.destination_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.destination_table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
+        self.destination_table.setAlternatingRowColors(True)
+        destination_header = self.destination_table.horizontalHeader()
+        destination_header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        destination_header.setSectionResizeMode(
+            1, QHeaderView.ResizeMode.ResizeToContents
+        )
+        for row, (directory, copied) in enumerate(
+            zip(result.output_directories, result.output_counts)
+        ):
+            directory_item = QTableWidgetItem(str(directory))
+            directory_item.setToolTip(str(directory))
+            self.destination_table.setItem(row, 0, directory_item)
+            self.destination_table.setItem(row, 1, QTableWidgetItem(str(copied)))
+        destination_table_height = min(
+            240, max(90, 34 * len(result.output_directories) + 38)
+        )
+        self.destination_table.setMinimumHeight(destination_table_height)
+        destinations_layout.addWidget(self.destination_table)
+        content_layout.addWidget(destinations_group)
+
+        if result.exhausted_sources:
+            exhausted_group = QGroupBox("Sources épuisées avant les autres")
+            exhausted_layout = QVBoxLayout(exhausted_group)
+            self.exhausted_list = QListWidget()
+            self.exhausted_list.setObjectName("exhaustedSourcesList")
+            for directory in result.exhausted_sources:
+                self.exhausted_list.addItem(str(directory))
+            exhausted_layout.addWidget(self.exhausted_list)
+            content_layout.addWidget(exhausted_group)
+        else:
+            self.exhausted_list = None
+
+        if result.copy_errors:
+            errors_group = QGroupBox(f"Erreurs de copie ({len(result.copy_errors)})")
+            errors_layout = QVBoxLayout(errors_group)
+            self.copy_errors_view = QPlainTextEdit()
+            self.copy_errors_view.setObjectName("copyErrorsView")
+            self.copy_errors_view.setReadOnly(True)
+            self.copy_errors_view.setPlainText("\n".join(result.copy_errors))
+            self.copy_errors_view.setMinimumHeight(100)
+            errors_layout.addWidget(self.copy_errors_view)
+            content_layout.addWidget(errors_group)
+        else:
+            self.copy_errors_view = None
+
+        if result.failed_files:
+            failed_label = QLabel(
+                "Nombre de fichiers dont la copie a échoué : "
+                f"{len(result.failed_files)}"
+            )
+            failed_label.setObjectName("failedFilesLabel")
+            content_layout.addWidget(failed_label)
+
+        content_layout.addStretch()
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(self.accept)
+        buttons.accepted.connect(self.accept)
+        main_layout.addWidget(buttons)
+
+    @staticmethod
+    def _add_summary_card(
+        layout: QGridLayout, column: int, title: str, value: int, object_name: str
+    ) -> None:
+        card = QFrame()
+        card.setObjectName(f"{object_name}Card")
+        card.setFrameShape(QFrame.Shape.StyledPanel)
+        card.setStyleSheet(
+            "QFrame { border: 1px solid palette(mid); border-radius: 6px; }"
+        )
+        card_layout = QVBoxLayout(card)
+        value_label = QLabel(f"{value:,}".replace(",", " "))
+        value_label.setObjectName(object_name)
+        value_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        value_label.setStyleSheet("font-size: 24px; font-weight: bold;")
+        title_label = QLabel(title)
+        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title_label.setWordWrap(True)
+        card_layout.addWidget(value_label)
+        card_layout.addWidget(title_label)
+        layout.addWidget(card, 0, column)
