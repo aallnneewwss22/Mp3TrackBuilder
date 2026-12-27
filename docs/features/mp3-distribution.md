@@ -73,8 +73,11 @@ Les noms des objets dynamiques conservent la convention existante :
 sélection du répertoire, puis `label_in_{n}`, `lineEdit_in_{n}` et
 `pushButton_select_in_{n}`. Les champs complémentaires sont nommés
 `lineEdit_qty_in_{n}` et `lineEdit_dur_in_{n}`. Les champs Qty et Dur sont
-pour l'instant des éléments d'IHM ; aucun traitement métier de leur contenu
-n'est introduit dans cette évolution.
+des valeurs calculées, et non des paramètres utilisateur. Elles sont donc
+volontairement exclues de QSettings : elles ne sont ni sauvegardées ni
+restaurées. La future fonctionnalité de calcul devra les recalculer au démarrage
+de l'application ou lors du rechargement des répertoires sources. Aucun
+traitement métier de ces valeurs n'est introduit dans cette évolution.
 
 ## Architecture
 
