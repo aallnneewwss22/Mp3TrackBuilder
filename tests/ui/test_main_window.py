@@ -714,6 +714,7 @@ def test_go_button_reports_capacity_excess_and_exhausted_sources(
         + 2
     )
 
+
 def test_go_button_compacts_copy_error_details(qtbot, monkeypatch, tmp_path):
     from mp3trackbuilder import distribution
     from mp3trackbuilder.ui import main_window
