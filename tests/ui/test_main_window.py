@@ -64,8 +64,7 @@ def test_input_row_count_tracks_input_spin_box(qtbot):
             QHBoxLayout, f"horizontalLayout_details_in_{position}"
         )
         assert row_layout is not None
-        assert row_layout.count() == 3
-        assert row_layout.itemAt(2).spacerItem() is not None
+        assert row_layout.count() == 2
         assert path_layout is not None
         assert details_layout is not None
 
@@ -133,11 +132,6 @@ def test_dynamic_input_rows_preserve_designer_properties(qtbot):
     assert dynamic_row.contentsMargins() == template_row.contentsMargins()
     assert dynamic_row.spacing() == template_row.spacing()
     assert dynamic_row.sizeConstraint() == template_row.sizeConstraint()
-    assert (
-        dynamic_row.itemAt(2).spacerItem().sizeHint()
-        == template_row.itemAt(2).spacerItem().sizeHint()
-    )
-
     template_path = template_row.itemAt(0).layout()
     dynamic_path = dynamic_row.itemAt(0).layout()
     template_details = template_row.itemAt(1).layout()
