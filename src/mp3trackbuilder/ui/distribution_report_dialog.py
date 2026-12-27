@@ -84,7 +84,11 @@ class DistributionReportDialog(QDialog):
             summary_layout, 0, "Fichiers copiés", result.copied_total, "copiedTotal"
         )
         self._add_summary_card(
-            summary_layout, 1, "Fichiers excédentaires", result.excess_total, "excessTotal"
+            summary_layout,
+            1,
+            "Fichiers excédentaires",
+            result.excess_total,
+            "excessTotal",
         )
         used_output_count = sum(count > 0 for count in result.output_counts)
         self._add_summary_card(
@@ -119,7 +123,8 @@ class DistributionReportDialog(QDialog):
                 row, 1, QTableWidgetItem(str(source.available))
             )
             self.source_table.setItem(row, 2, QTableWidgetItem(str(source.copied)))
-        table_height = min(240, max(90, 34 * len(result.sources) + 38))\n        self.source_table.setMinimumHeight(table_height)
+        table_height = min(240, max(90, 34 * len(result.sources) + 38))
+        self.source_table.setMinimumHeight(table_height)
         sources_layout.addWidget(self.source_table)
         content_layout.addWidget(sources_group)
 
@@ -152,7 +157,8 @@ class DistributionReportDialog(QDialog):
 
         if result.failed_files:
             failed_label = QLabel(
-                f"Nombre de fichiers dont la copie a échoué : {len(result.failed_files)}"
+                "Nombre de fichiers dont la copie a échoué : "
+                f"{len(result.failed_files)}"
             )
             failed_label.setObjectName("failedFilesLabel")
             content_layout.addWidget(failed_label)
