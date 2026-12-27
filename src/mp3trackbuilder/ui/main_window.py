@@ -5,7 +5,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QIODevice, Qt
+from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -162,7 +162,9 @@ class MainWindow(QMainWindow):
         spin_box.setValue(restored_value)
 
     def _restore_directory_paths(
-        self, rows: list[QVBoxLayout] | list[QHBoxLayout], key_factory: Callable[[int], str]
+        self,
+        rows: list[QVBoxLayout] | list[QHBoxLayout],
+        key_factory: Callable[[int], str],
     ) -> None:
         for position, row_layout in enumerate(rows, start=1):
             stored_path = self._settings_store.value(key_factory(position))
@@ -176,9 +178,10 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _input_line_edit(row_layout: QVBoxLayout) -> QLineEdit:
-        line_edit = row_layout.findChild(
-            QLineEdit, row_layout.objectName().replace("verticalLayout", "lineEdit")
-        )
+        path_layout = row_layout.itemAt(0).layout()
+        if path_layout is None:
+            raise RuntimeError("An input directory path layout is missing.")
+        line_edit = path_layout.itemAt(1).widget()
         if line_edit is None:
             raise RuntimeError("An input directory line edit is missing.")
         return line_edit
@@ -257,6 +260,11 @@ class MainWindow(QMainWindow):
 
         row_layout.addLayout(path_layout)
         row_layout.addLayout(details_layout)
+        row_layout.addItem(
+            QSpacerItem(
+                20, 40, QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding
+            )
+        )
         self._configure_input_row(row_layout, position)
         line_edit.textChanged.connect(self._save_settings)
         return row_layout
