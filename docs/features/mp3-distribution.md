@@ -79,6 +79,18 @@ restaurées. La future fonctionnalité de calcul devra les recalculer au démarr
 de l'application ou lors du rechargement des répertoires sources. Aucun
 traitement métier de ces valeurs n'est introduit dans cette évolution.
 
+## Fidélité des lignes dynamiques
+
+Les lignes de répertoires sources et de destination créées dynamiquement
+reprennent les propriétés explicitement définies dans Qt Designer pour leurs
+éléments de référence. Cela comprend notamment la police en gras des boutons
+de sélection, les propriétés de présentation du libellé de destination,
+les dimensions maximales des champs Qty et Dur, ainsi que les marges,
+espacements, contraintes et facteurs d'étirement des layouts concernés.
+Les espacements de la ligne source, y compris son espaceur vertical final,
+sont également reproduits. Les textes et les noms d'objets restent adaptés à
+la position de chaque ligne.
+
 ## Architecture
 
 L'algorithme et ses structures de résultat résident dans
