@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from PySide6.QtCore import QFile, QIODevice, Qt
+from PySide6.QtGui import QShowEvent
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QDialog,
@@ -29,6 +30,7 @@ class DistributionReportDialog(QDialog):
         self.setObjectName("distributionReportDialog")
         self.setWindowTitle("Bilan de la distribution")
         self.setModal(True)
+        self._initial_size_adjusted = False
 
         ui_path = Path(__file__).with_name("distribution_report_dialog.ui")
         ui_file = QFile(str(ui_path))
@@ -151,7 +153,12 @@ class DistributionReportDialog(QDialog):
         button_box.rejected.connect(self.accept)
         button_box.accepted.connect(self.accept)
 
-        self._adjust_initial_size()
+    def showEvent(self, event: QShowEvent) -> None:
+        """Calculate the initial size once Qt has assigned the dialog to a screen."""
+        super().showEvent(event)
+        if not self._initial_size_adjusted and self.screen() is not None:
+            self._adjust_initial_size()
+            self._initial_size_adjusted = True
 
     def _required_child(self, widget_type, object_name):
         widget = self.findChild(widget_type, object_name)
@@ -276,7 +283,6 @@ class DistributionReportDialog(QDialog):
 
         screen = self.screen()
         if screen is None:
-            self.resize(max(900, self._ui.sizeHint().width()), self._ui.sizeHint().height())
             return
 
         available = screen.availableGeometry()
