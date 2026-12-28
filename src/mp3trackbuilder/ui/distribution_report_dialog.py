@@ -57,7 +57,7 @@ class DistributionReportDialog(QDialog):
             QTableWidget, "destinationProgressTable"
         )
         self._exhausted_group = self._required_child(
-            QFrame, "exhaustedSourcesGroup"
+            QGroupBox, "exhaustedSourcesGroup"
         )
         self._exhausted_list = self._required_child(
             QListWidget, "exhaustedSourcesList"
