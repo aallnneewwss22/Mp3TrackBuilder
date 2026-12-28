@@ -262,7 +262,7 @@ class MainWindow(QMainWindow):
         line_edit.textChanged.connect(self._update_forecast_status)
 
     def _create_input_row(self, position: int) -> tuple[QFrame, QVBoxLayout]:
-        row_frame = QFrame(self._input_rows_layout.parentWidget())
+        row_frame = QFrame(self._input_row_frames[0].parentWidget())
         row_frame.setObjectName(f"frame_input_row_{position}")
         row_frame.setFrameShape(QFrame.Shape.StyledPanel)
         row_frame.setFrameShadow(QFrame.Shadow.Raised)
@@ -416,7 +416,7 @@ class MainWindow(QMainWindow):
         line_edit.textChanged.connect(self._update_forecast_status)
 
     def _create_output_row(self, position: int) -> tuple[QFrame, QHBoxLayout]:
-        row_frame = QFrame(self._output_rows_layout.parentWidget())
+        row_frame = QFrame(self._output_row_frames[0].parentWidget())
         row_frame.setObjectName(f"frame_output_row_{position}")
         row_frame.setFrameShape(QFrame.Shape.StyledPanel)
         row_frame.setFrameShadow(QFrame.Shadow.Raised)
