@@ -6,6 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QFile, QIODevice
+from PySide6.QtGui import QShowEvent
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -154,16 +155,22 @@ class MainWindow(QMainWindow):
         go_button.clicked.connect(self._execute_distribution)
 
         self._update_forecast_status()
-        self._center_on_screen()
 
-    def _center_on_screen(self) -> None:
-        """Position the main window at the center of the available screen area."""
+    def showEvent(self, event: QShowEvent) -> None:
+        """Align the window to the left and center it vertically when shown."""
+        super().showEvent(event)
         screen = self.screen()
         if screen is None:
             return
 
+        available = screen.availableGeometry()
         frame_geometry = self.frameGeometry()
-        frame_geometry.moveCenter(screen.availableGeometry().center())
+        frame_geometry.moveTopLeft(
+            frame_geometry.topLeft().__class__(
+                available.left(),
+                available.top() + (available.height() - frame_geometry.height()) // 2,
+            )
+        )
         self.move(frame_geometry.topLeft())
 
     def _restore_spin_box(self, spin_box: QSpinBox, key: str) -> None:
