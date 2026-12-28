@@ -138,7 +138,7 @@ class DistributionReportDialog(QDialog):
 
         self._errors_group.setTitle(f"Erreurs de copie ({len(result.copy_errors)})")
         self._errors_group.setVisible(bool(result.copy_errors))
-        self._errors_view.setPlainText("\\n".join(result.copy_errors))
+        self._errors_view.setPlainText("\n".join(result.copy_errors))
         self._fit_text_height_to_contents(self._errors_view)
 
         if result.failed_files:
@@ -249,6 +249,11 @@ class DistributionReportDialog(QDialog):
     def _fit_table_height_to_contents(table: QTableWidget) -> None:
         """Fit a report table to its header and visible rows."""
         table.resizeRowsToContents()
+        # Keep report rows compact and consistent across platforms/styles.
+        # Designer-created tables can otherwise inherit taller style defaults.
+        row_height = max(24, table.fontMetrics().lineSpacing() + 6)
+        for row in range(table.rowCount()):
+            table.setRowHeight(row, row_height)
         table.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         header_height = table.horizontalHeader().sizeHint().height()
         rows_height = sum(table.rowHeight(row) for row in range(table.rowCount()))
