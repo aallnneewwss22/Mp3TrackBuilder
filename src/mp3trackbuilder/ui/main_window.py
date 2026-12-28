@@ -5,7 +5,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QIODevice, QPoint
+from PySide6.QtCore import QFile, QIODevice, QPoint, QTimer
 from PySide6.QtGui import QShowEvent
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
@@ -46,6 +46,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._settings_store = settings_store or SettingsStore(config)
         self._restoring_settings = True
+        self._initial_output_check_scheduled = False
 
         ui_path = Path(__file__).with_name("main_window.ui")
         ui_file = QFile(str(ui_path))
@@ -147,7 +148,9 @@ class MainWindow(QMainWindow):
         clean_button = self.findChild(QPushButton, "pushButton_clean")
         if clean_button is None:
             raise RuntimeError("The output cleanup button is missing.")
-        clean_button.clicked.connect(self._confirm_clean_output_directories)
+        clean_button.clicked.connect(
+            lambda checked=False: self._confirm_clean_output_directories()
+        )
 
         go_button = self.findChild(QPushButton, "pushButton_GO")
         if go_button is None:
@@ -172,6 +175,9 @@ class MainWindow(QMainWindow):
             )
         )
         self.move(frame_geometry.topLeft())
+        if not self._initial_output_check_scheduled:
+            self._initial_output_check_scheduled = True
+            QTimer.singleShot(0, self._check_output_directories)
 
     def _restore_spin_box(self, spin_box: QSpinBox, key: str) -> None:
         stored_value = self._settings_store.value(key)
@@ -526,9 +532,41 @@ class MainWindow(QMainWindow):
                 return
 
         target_line_edit.setText(str(Path(selected_directory).expanduser().resolve()))
+        if any(
+            row_layout.itemAt(1).widget() is target_line_edit
+            for row_layout in self._output_rows
+        ):
+            self._check_output_directories([Path(selected_directory).expanduser().resolve()])
 
-    def _confirm_clean_output_directories(self) -> None:
-        output_directories = [
+    def _check_output_directories(
+        self, directories: list[Path] | None = None
+    ) -> None:
+        if directories is None:
+            directories = [
+                Path(row_layout.itemAt(1).widget().text()).expanduser()
+                for row_layout in self._output_rows
+                if row_layout.itemAt(1).widget().text().strip()
+            ]
+        non_empty_directories = []
+        for directory in directories:
+            if not directory.is_dir():
+                continue
+            try:
+                if next(directory.iterdir(), None) is not None:
+                    non_empty_directories.append(directory)
+            except OSError as error:
+                QMessageBox.warning(
+                    self,
+                    "Vérification impossible",
+                    f"Impossible de vérifier le répertoire « {directory} » : {error}",
+                )
+        if non_empty_directories:
+            self._confirm_clean_output_directories(non_empty_directories)
+
+    def _confirm_clean_output_directories(
+        self, directories: list[Path] | None = None
+    ) -> None:
+        output_directories = directories if directories is not None else [
             Path(row_layout.itemAt(1).widget().text()).expanduser()
             for row_layout in self._output_rows
             if row_layout.itemAt(1).widget().text().strip()

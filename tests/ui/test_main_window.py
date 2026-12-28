@@ -34,7 +34,12 @@ def test_main_window_loads_designer_ui(qtbot):
     assert window.statusBar() is not None
 
 
-def test_main_window_is_left_aligned_and_vertically_centered(qtbot):
+def test_main_window_is_left_aligned_and_vertically_centered(qtbot, monkeypatch):
+    from mp3trackbuilder.ui import main_window
+
+    monkeypatch.setattr(
+        main_window.MainWindow, "_check_output_directories", lambda self: None
+    )
     window = MainWindow()
     qtbot.addWidget(window)
     window.show()
@@ -558,6 +563,92 @@ def test_forecast_status_bar_has_contrasting_colors(qtbot):
     assert "#263746" in style_sheet
     assert "#ffffff" in style_sheet
     assert "#4c9be8" in style_sheet
+
+
+
+def test_non_empty_saved_output_directories_are_checked_when_window_is_shown(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    output_one = tmp_path / "output_one"
+    output_two = tmp_path / "output_two"
+    output_one.mkdir()
+    output_two.mkdir()
+    existing_one = output_one / "keep-one.txt"
+    existing_two = output_two / "keep-two.txt"
+    existing_one.write_text("one", encoding="utf-8")
+    existing_two.write_text("two", encoding="utf-8")
+
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(OUTPUT_COUNT_KEY, 2)
+    settings_store.set_value(output_directory_key(1), str(output_one))
+    settings_store.set_value(output_directory_key(2), str(output_two))
+
+    confirmations = []
+
+    def reject_confirmation(*args):
+        confirmations.append(args)
+        return main_window.QMessageBox.StandardButton.No
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "question",
+        reject_confirmation,
+
+    )
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+    window.show()
+    qtbot.waitExposed(window)
+    qtbot.waitUntil(lambda: len(confirmations) == 1)
+
+    assert "2 répertoires de sortie" in confirmations[0][2]
+    assert existing_one.read_text(encoding="utf-8") == "one"
+    assert existing_two.read_text(encoding="utf-8") == "two"
+
+
+def test_new_non_empty_output_directory_is_checked_after_selection(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    output_directory = tmp_path / "new_output"
+    output_directory.mkdir()
+    existing_file = output_directory / "keep.txt"
+    existing_file.write_text("keep", encoding="utf-8")
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    button = window.findChild(QPushButton, "pushButton_select_out_1")
+    assert line_edit is not None
+    assert button is not None
+
+    confirmations = []
+
+    def reject_confirmation(*args):
+        confirmations.append(args)
+        return main_window.QMessageBox.StandardButton.No
+    monkeypatch.setattr(
+        main_window.QFileDialog,
+        "getExistingDirectory",
+        lambda *args: str(output_directory),
+    )
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "question",
+        reject_confirmation,
+
+    )
+
+    button.click()
+
+    assert line_edit.text() == str(output_directory.resolve())
+    assert len(confirmations) == 1
+    assert "1 répertoires de sortie" in confirmations[0][2]
+    assert existing_file.read_text(encoding="utf-8") == "keep"
 
 
 def test_clean_button_cancels_without_deleting_output_contents(
