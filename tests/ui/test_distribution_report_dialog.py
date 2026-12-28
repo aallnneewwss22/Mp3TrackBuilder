@@ -61,8 +61,8 @@ def test_distribution_report_loads_designer_ui_and_populates_report(qtbot):
     assert destination_table.item(0, 0).text() == "output-a"
     assert destination_table.item(0, 1).text() == "7"
     assert "+1 ill." in destination_table.item(0, 2).text()
-    assert exhausted_group is not None and exhausted_group.isVisible()
-    assert errors_group is not None and errors_group.isVisible()
+    assert exhausted_group is not None and not exhausted_group.isHidden()
+    assert errors_group is not None and not errors_group.isHidden()
     assert failed_label is not None
     assert "1" in failed_label.text()
 
@@ -86,5 +86,5 @@ def test_distribution_report_hides_empty_optional_sections(qtbot):
 
     assert status is not None
     assert status.text() == "Distribution terminée avec succès"
-    assert exhausted_group is not None and not exhausted_group.isVisible()
-    assert errors_group is not None and not errors_group.isVisible()
+    assert exhausted_group is not None and exhausted_group.isHidden()
+    assert errors_group is not None and errors_group.isHidden()
