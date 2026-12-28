@@ -31,7 +31,6 @@ class DistributionReportDialog(QDialog):
         self.setWindowTitle("Bilan de la distribution")
         self.setModal(True)
         self.resize(760, 620)
-        self.setMinimumSize(620, 440)
 
         warning_reasons = []
         if result.excess_total:
@@ -51,6 +50,7 @@ class DistributionReportDialog(QDialog):
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         main_layout.addWidget(scroll_area)
 
         content = QWidget()
@@ -239,6 +239,37 @@ class DistributionReportDialog(QDialog):
         buttons.rejected.connect(self.accept)
         buttons.accepted.connect(self.accept)
         main_layout.addWidget(buttons)
+
+        # Measure the complete report, not the scroll area's size hint:
+        # a resizable scroll area otherwise reports only its viewport size.
+        content_layout.activate()
+        content.adjustSize()
+        main_layout.activate()
+        screen = self.screen()
+        if screen is not None:
+            available = screen.availableGeometry()
+            margin = 40
+            max_width = max(1, available.width() - margin * 2)
+            max_height = max(1, available.height() - margin * 2)
+            margins = main_layout.contentsMargins()
+            desired_width = (
+                content.sizeHint().width()
+                + margins.left()
+                + margins.right()
+            )
+            desired_height = (
+                content.sizeHint().height()
+                + buttons.sizeHint().height()
+                + main_layout.spacing()
+                + margins.top()
+                + margins.bottom()
+            )
+            self.resize(
+                min(max(desired_width, 900), max_width),
+                min(desired_height, max_height),
+            )
+        else:
+            self.resize(max(900, content.sizeHint().width()), self.sizeHint().height())
 
     @staticmethod
     def _fit_table_height_to_contents(table: QTableWidget) -> None:
