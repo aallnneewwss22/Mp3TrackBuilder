@@ -5,7 +5,7 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QFile, QIODevice
+from PySide6.QtCore import QFile, QIODevice, QPoint
 from PySide6.QtGui import QShowEvent
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
@@ -166,7 +166,7 @@ class MainWindow(QMainWindow):
         available = screen.availableGeometry()
         frame_geometry = self.frameGeometry()
         frame_geometry.moveTopLeft(
-            frame_geometry.topLeft().__class__(
+            QPoint(
                 available.left(),
                 available.top() + (available.height() - frame_geometry.height()) // 2,
             )
