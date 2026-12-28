@@ -318,9 +318,10 @@ class MainWindow(QMainWindow):
         qty_edit = QLineEdit()
         self._copy_widget_properties(template_qty_label, qty_label, ("font",))
         self._copy_widget_properties(
-            template_qty_edit, qty_edit, ("maximumSize", "font", "text")
+            template_qty_edit, qty_edit, ("maximumSize", "font")
         )
         qty_label.setText(template_qty_label.text())
+        qty_edit.setText("?")
         details_layout.addWidget(qty_label)
         details_layout.addWidget(qty_edit)
         details_layout.addItem(
@@ -330,9 +331,10 @@ class MainWindow(QMainWindow):
         duration_edit = QLineEdit()
         self._copy_widget_properties(template_duration_label, duration_label, ("font",))
         self._copy_widget_properties(
-            template_duration_edit, duration_edit, ("maximumSize", "font", "text")
+            template_duration_edit, duration_edit, ("maximumSize", "font")
         )
         duration_label.setText(template_duration_label.text())
+        duration_edit.setText("?")
         details_layout.addWidget(duration_label)
         details_layout.addWidget(duration_edit)
 
