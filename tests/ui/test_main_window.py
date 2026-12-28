@@ -63,7 +63,7 @@ def test_input_row_count_tracks_input_spin_box(qtbot):
         details_layout = window.findChild(
             QHBoxLayout, f"horizontalLayout_details_in_{position}"
         )
-        assert row_layout is not None, f"Missing input layout at position {position}"
+        assert row_layout is not None
         assert row_layout.count() == 2
         assert path_layout is not None
         assert details_layout is not None
