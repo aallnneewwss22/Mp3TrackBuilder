@@ -6,7 +6,7 @@ from PySide6.QtCore import QFile, QIODevice, Qt
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QDialog,
-    QFrame,
+    QGroupBox,
     QHeaderView,
     QLabel,
     QListWidget,
@@ -61,7 +61,7 @@ class DistributionReportDialog(QDialog):
         self._exhausted_list = self._required_child(
             QListWidget, "exhaustedSourcesList"
         )
-        self._errors_group = self._required_child(QFrame, "copyErrorsGroup")
+        self._errors_group = self._required_child(QGroupBox, "copyErrorsGroup")
         self._errors_view = self._required_child(QPlainTextEdit, "copyErrorsView")
         self._failed_files_label = self._required_child(
             QLabel, "failedFilesLabel"
