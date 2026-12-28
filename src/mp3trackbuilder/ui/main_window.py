@@ -154,6 +154,17 @@ class MainWindow(QMainWindow):
         go_button.clicked.connect(self._execute_distribution)
 
         self._update_forecast_status()
+        self._center_on_screen()
+
+    def _center_on_screen(self) -> None:
+        """Position the main window at the center of the available screen area."""
+        screen = self.screen()
+        if screen is None:
+            return
+
+        frame_geometry = self.frameGeometry()
+        frame_geometry.moveCenter(screen.availableGeometry().center())
+        self.move(frame_geometry.topLeft())
 
     def _restore_spin_box(self, spin_box: QSpinBox, key: str) -> None:
         stored_value = self._settings_store.value(key)
