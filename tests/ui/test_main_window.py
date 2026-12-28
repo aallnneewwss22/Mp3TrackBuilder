@@ -128,6 +128,19 @@ def test_dynamic_input_rows_preserve_designer_properties(qtbot):
     assert dynamic_duration is not None
     assert dynamic_duration.maximumSize() == template_duration.maximumSize()
 
+    assert dynamic_qty.text() == template_qty.text() == "?"
+    assert dynamic_duration.text() == template_duration.text() == "?"
+    template_qty.setText("123")
+    template_duration.setText("01:23:45")
+    spin_box_in.setValue(3)
+    third_qty = window.findChild(QLineEdit, "lineEdit_qty_in_3")
+    third_duration = window.findChild(QLineEdit, "lineEdit_dur_in_3")
+    assert third_qty is not None
+    assert third_duration is not None
+    assert third_qty.text() == "?"
+    assert third_duration.text() == "?"
+    spin_box_in.setValue(2)
+
     template_qty_label = window.findChild(QLabel, "label_qty_in_1")
     dynamic_qty_label = window.findChild(QLabel, "label_qty_in_2")
     template_duration_label = window.findChild(QLabel, "label_dur_in_1")
@@ -146,8 +159,6 @@ def test_dynamic_input_rows_preserve_designer_properties(qtbot):
         assert dynamic_widget.font() == template_widget.font()
         assert dynamic_widget.font().italic()
 
-    assert dynamic_qty.text() == template_qty.text() == "?"
-    assert dynamic_duration.text() == template_duration.text() == "?"
     assert template_row is not None
     assert dynamic_row is not None
     assert dynamic_row.contentsMargins() == template_row.contentsMargins()
