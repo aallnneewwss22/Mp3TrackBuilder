@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>DistributionReportContent</class>
+ <widget class="QWidget" name="distributionReportContent">
+  <property name="minimumSize"><size><width>0</width><height>0</height></size></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="spacing"><number>6</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QScrollArea" name="reportScrollArea">
+     <property name="widgetResizable"><bool>true</bool></property>
+     <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarAsNeeded</enum></property>
+     <property name="verticalScrollBarPolicy"><enum>Qt::ScrollBarAsNeeded</enum></property>
+     <property name="frameShape"><enum>QFrame::NoFrame</enum></property>
+     <widget class="QWidget" name="reportScrollContent">
+      <layout class="QVBoxLayout" name="contentLayout">
+       <property name="spacing"><number>14</number></property>
+       <property name="leftMargin"><number>8</number></property>
+       <property name="topMargin"><number>8</number></property>
+       <property name="rightMargin"><number>8</number></property>
+       <property name="bottomMargin"><number>8</number></property>
+       <item>
+        <widget class="QLabel" name="distributionStatusLabel">
+         <property name="text"><string>État de la distribution</string></property>
+         <property name="wordWrap"><bool>true</bool></property>
+         <property name="styleSheet"><string notr="true">QLabel { border-radius: 6px; padding: 12px; font-size: 15px; font-weight: bold; }</string></property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="summaryGroup">
+         <property name="title"><string>Vue d'ensemble</string></property>
+         <layout class="QGridLayout" name="summaryLayout">
+          <item row="0" column="0">
+           <widget class="QFrame" name="copiedTotalCard">
+            <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+            <layout class="QVBoxLayout" name="copiedCardLayout">
+             <item><widget class="QLabel" name="copiedTotal"><property name="text"><string>0</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="styleSheet"><string notr="true">font-size: 24px; font-weight: bold;</string></property></widget></item>
+             <item><widget class="QLabel" name="copiedTitle"><property name="text"><string>Fichiers copiés</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            </layout>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QFrame" name="excessTotalCard">
+            <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+            <layout class="QVBoxLayout" name="excessCardLayout">
+             <item><widget class="QLabel" name="excessTotal"><property name="text"><string>0</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="styleSheet"><string notr="true">font-size: 24px; font-weight: bold;</string></property></widget></item>
+             <item><widget class="QLabel" name="excessTitle"><property name="text"><string>Fichiers excédentaires</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            </layout>
+           </widget>
+          </item>
+          <item row="0" column="2">
+           <widget class="QFrame" name="usedOutputCountCard">
+            <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+            <layout class="QVBoxLayout" name="usedOutputCardLayout">
+             <item><widget class="QLabel" name="usedOutputCount"><property name="text"><string>0</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="styleSheet"><string notr="true">font-size: 24px; font-weight: bold;</string></property></widget></item>
+             <item><widget class="QLabel" name="usedOutputTitle"><property name="text"><string>Destinations utilisées</string></property><property name="alignment"><set>Qt::AlignCenter</set></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+            </layout>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="sourcesGroup">
+         <property name="title"><string>Détail par répertoire source</string></property>
+         <layout class="QVBoxLayout" name="sourcesLayout">
+          <item><widget class="QTableWidget" name="sourceProgressTable"><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property><property name="alternatingRowColors"><bool>true</bool></property><property name="rowCount"><number>0</number></property><property name="columnCount"><number>4</number></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="destinationsGroup">
+         <property name="title"><string>Détail par répertoire de destination</string></property>
+         <layout class="QVBoxLayout" name="destinationsLayout">
+          <item><widget class="QTableWidget" name="destinationProgressTable"><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property><property name="selectionMode"><enum>QAbstractItemView::NoSelection</enum></property><property name="alternatingRowColors"><bool>true</bool></property><property name="rowCount"><number>0</number></property><property name="columnCount"><number>3</number></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="exhaustedSourcesGroup">
+         <property name="title"><string>Sources épuisées avant les autres</string></property>
+         <layout class="QVBoxLayout" name="exhaustedSourcesLayout">
+          <item><widget class="QListWidget" name="exhaustedSourcesList"/></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="copyErrorsGroup">
+         <property name="title"><string>Erreurs de copie</string></property>
+         <layout class="QVBoxLayout" name="copyErrorsLayout">
+          <item><widget class="QPlainTextEdit" name="copyErrorsView"><property name="readOnly"><bool>true</bool></property><property name="lineWrapMode"><enum>QPlainTextEdit::NoWrap</enum></property><property name="verticalScrollBarPolicy"><enum>Qt::ScrollBarAlwaysOff</enum></property></widget></item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="failedFilesLabel"><property name="text"><string/></property><property name="wordWrap"><bool>true</bool></property></widget>
+       </item>
+       <item><spacer name="contentVerticalSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>0</height></size></property></spacer></item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="standardButtons"><set>QDialogButtonBox::Close</set></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

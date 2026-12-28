@@ -1,11 +1,13 @@
 from dataclasses import replace
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtWidgets import (
+    QDialog,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QVBoxLayout,
 )
@@ -746,10 +748,28 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     window.findChild(QSpinBox, "spinBox_FPR").setValue(2)
 
     reports = []
+
+    def execute_report(dialog):
+        def close_visible_report():
+            screen = dialog.screen()
+            reports.append(
+                (
+                    dialog,
+                    dialog.isVisible(),
+                    dialog.width(),
+                    dialog.height(),
+                    screen.availableGeometry(),
+                )
+            )
+            dialog.accept()
+
+        QTimer.singleShot(0, close_visible_report)
+        return QDialog.exec(dialog)
+
     monkeypatch.setattr(
         main_window.DistributionReportDialog,
         "exec",
-        lambda dialog: reports.append(dialog),
+        execute_report,
     )
 
     window.findChild(QPushButton, "pushButton_GO").click()
@@ -757,7 +777,17 @@ def test_go_button_copies_mp3_files_and_displays_distribution_report(
     assert (output / "001 - rock.mp3").read_text(encoding="utf-8") == "rock"
     assert (output / "002 - jazz.mp3").read_text(encoding="utf-8") == "jazz"
     assert len(reports) == 1
-    report = reports[0]
+    report, was_visible, report_width, report_height, available = reports[0]
+    assert was_visible
+    assert report._initial_size_adjusted
+    assert report_width <= available.width() - 80
+    assert report_height <= available.height() - 80
+    scroll_area = report.findChild(QScrollArea, "reportScrollArea")
+    assert scroll_area is not None
+    assert (
+        scroll_area.horizontalScrollBarPolicy()
+        == Qt.ScrollBarPolicy.ScrollBarAsNeeded
+    )
     assert report.findChild(QLabel, "copiedTotal").text() == "2"
     assert report.source_table.rowCount() == 2
     assert (
