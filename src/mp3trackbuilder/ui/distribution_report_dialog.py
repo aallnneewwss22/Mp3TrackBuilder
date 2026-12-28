@@ -6,7 +6,6 @@ from PySide6.QtCore import QFile, QIODevice, Qt
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QDialog,
-    QFrame,
     QGroupBox,
     QHeaderView,
     QLabel,
