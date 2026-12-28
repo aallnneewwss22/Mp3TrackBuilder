@@ -1,6 +1,6 @@
 from dataclasses import replace
 
-from PySide6.QtCore import QSettings, QTimer, Qt
+from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
