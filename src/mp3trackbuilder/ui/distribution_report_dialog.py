@@ -31,7 +31,6 @@ class DistributionReportDialog(QDialog):
         self.setWindowTitle("Bilan de la distribution")
         self.setModal(True)
         self.resize(760, 620)
-        self.setMinimumSize(620, 440)
 
         warning_reasons = []
         if result.excess_total:
@@ -239,6 +238,20 @@ class DistributionReportDialog(QDialog):
         buttons.rejected.connect(self.accept)
         buttons.accepted.connect(self.accept)
         main_layout.addWidget(buttons)
+
+        # Let the dialog follow the report's natural height, but never exceed
+        # the usable screen area. The scroll area handles larger reports.
+        self.adjustSize()
+        screen = self.screen()
+        if screen is not None:
+            available = screen.availableGeometry()
+            max_width = max(1, available.width() - 80)
+            max_height = max(1, available.height() - 80)
+            desired = self.sizeHint()
+            self.resize(
+                min(max(desired.width(), 620), max_width),
+                min(desired.height(), max_height),
+            )
 
     @staticmethod
     def _fit_table_height_to_contents(table: QTableWidget) -> None:
