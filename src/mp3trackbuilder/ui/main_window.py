@@ -262,7 +262,7 @@ class MainWindow(QMainWindow):
         )
         line_edit.textChanged.connect(self._update_forecast_status)
 
-    def _create_input_row(self, position: int) -> QVBoxLayout:
+    def _create_input_row(self, position: int) -> tuple[QFrame, QVBoxLayout]:
         row_layout = QVBoxLayout()
         row_layout.setObjectName(f"verticalLayout_in_{position}")
 
@@ -411,7 +411,7 @@ class MainWindow(QMainWindow):
         )
         line_edit.textChanged.connect(self._update_forecast_status)
 
-    def _create_output_row(self, position: int) -> QHBoxLayout:
+    def _create_output_row(self, position: int) -> tuple[QFrame, QHBoxLayout]:
         row_layout = QHBoxLayout()
         row_layout.setObjectName(f"horizontalLayout_out_{position}")
 
