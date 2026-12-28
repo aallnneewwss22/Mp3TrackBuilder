@@ -32,6 +32,22 @@ def test_main_window_loads_designer_ui(qtbot):
     assert window.statusBar() is not None
 
 
+def test_main_window_is_left_aligned_and_vertically_centered(qtbot):
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window.show()
+    qtbot.waitExposed(window)
+
+    screen = window.screen()
+    assert screen is not None
+
+    available = screen.availableGeometry()
+    frame = window.frameGeometry()
+
+    assert frame.left() == available.left()
+    assert abs(frame.center().y() - available.center().y()) <= 1
+
+
 def test_main_window_spin_boxes_have_expected_initial_values_and_ranges(qtbot):
     window = MainWindow()
     qtbot.addWidget(window)
