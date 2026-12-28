@@ -41,4 +41,4 @@ jobs:
       - name: Tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: pytest -vv
+        run: pytest -vv --tb=short -x
