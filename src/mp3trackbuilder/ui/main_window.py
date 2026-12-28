@@ -9,6 +9,7 @@ from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QFileDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -79,11 +80,13 @@ class MainWindow(QMainWindow):
         )
 
         self._input_rows_layout = self.findChild(QVBoxLayout, "verticalLayoutIN")
+        first_input_frame = self.findChild(QFrame, "frame_input_row_1")
         first_input_layout = self.findChild(QVBoxLayout, "verticalLayout_2")
         spin_box_in = self.findChild(QSpinBox, "spinBox_in")
 
         if (
             self._input_rows_layout is None
+            or first_input_frame is None
             or first_input_layout is None
             or spin_box_in is None
         ):
@@ -92,16 +95,19 @@ class MainWindow(QMainWindow):
         self._restore_spin_box(spin_box_in, INPUT_COUNT_KEY)
         first_input_layout.setObjectName("verticalLayout_in_1")
         self._input_rows: list[QVBoxLayout] = [first_input_layout]
+        self._input_row_frames: list[QFrame] = [first_input_frame]
         self._configure_input_row(first_input_layout, 1)
         spin_box_in.valueChanged.connect(self._sync_input_rows)
         self._sync_input_rows(spin_box_in.value())
 
         self._output_rows_layout = self.findChild(QVBoxLayout, "verticalLayoutOUT")
+        first_output_frame = self.findChild(QFrame, "frame_output_row_1")
         first_output_layout = self.findChild(QHBoxLayout, "horizontalLayout_3")
         spin_box_out = self.findChild(QSpinBox, "spinBox_out")
 
         if (
             self._output_rows_layout is None
+            or first_output_frame is None
             or first_output_layout is None
             or spin_box_out is None
         ):
@@ -110,6 +116,7 @@ class MainWindow(QMainWindow):
         self._restore_spin_box(spin_box_out, OUTPUT_COUNT_KEY)
         first_output_layout.setObjectName("horizontalLayout_out_1")
         self._output_rows: list[QHBoxLayout] = [first_output_layout]
+        self._output_row_frames: list[QFrame] = [first_output_frame]
         self._configure_output_row(first_output_layout, 1)
         spin_box_out.valueChanged.connect(self._sync_output_rows)
         self._sync_output_rows(spin_box_out.value())
@@ -192,8 +199,8 @@ class MainWindow(QMainWindow):
         if details_layout is None:
             raise RuntimeError("An input row details layout is missing.")
 
-        qty_edit = details_layout.itemAt(2).widget()
-        duration_edit = details_layout.itemAt(5).widget()
+        qty_edit = details_layout.itemAt(3).widget()
+        duration_edit = details_layout.itemAt(6).widget()
         if not isinstance(qty_edit, QLineEdit) or not isinstance(
             duration_edit, QLineEdit
         ):
@@ -228,10 +235,10 @@ class MainWindow(QMainWindow):
         label = path_layout.itemAt(0).widget()
         line_edit = path_layout.itemAt(1).widget()
         select_button = path_layout.itemAt(2).widget()
-        qty_label = details_layout.itemAt(1).widget()
-        qty_edit = details_layout.itemAt(2).widget()
-        duration_label = details_layout.itemAt(4).widget()
-        duration_edit = details_layout.itemAt(5).widget()
+        qty_label = details_layout.itemAt(2).widget()
+        qty_edit = details_layout.itemAt(3).widget()
+        duration_label = details_layout.itemAt(5).widget()
+        duration_edit = details_layout.itemAt(6).widget()
 
         row_layout.setObjectName(f"verticalLayout_in_{position}")
         path_layout.setObjectName(f"horizontalLayout_in_{position}")
@@ -254,8 +261,18 @@ class MainWindow(QMainWindow):
         )
         line_edit.textChanged.connect(self._update_forecast_status)
 
-    def _create_input_row(self, position: int) -> QVBoxLayout:
-        row_layout = QVBoxLayout()
+    def _create_input_row(self, position: int) -> tuple[QFrame, QVBoxLayout]:
+        row_frame = QFrame(self._input_row_frames[0].parentWidget())
+        row_frame.setObjectName(f"frame_input_row_{position}")
+        row_frame.setFrameShape(QFrame.Shape.StyledPanel)
+        row_frame.setFrameShadow(QFrame.Shadow.Raised)
+        template_frame_layout = self._input_row_frames[0].layout()
+        if template_frame_layout is not None:
+            margins = template_frame_layout.contentsMargins()
+            row_frame.setContentsMargins(
+                margins.left(), margins.top(), margins.right(), margins.bottom()
+            )
+        row_layout = QVBoxLayout(row_frame)
         row_layout.setObjectName(f"verticalLayout_in_{position}")
 
         path_layout = QHBoxLayout()
@@ -274,10 +291,10 @@ class MainWindow(QMainWindow):
             raise RuntimeError("The input row template is incomplete.")
 
         template_select_button = template_path_layout.itemAt(2).widget()
-        template_qty_label = template_details_layout.itemAt(1).widget()
-        template_qty_edit = template_details_layout.itemAt(2).widget()
-        template_duration_label = template_details_layout.itemAt(4).widget()
-        template_duration_edit = template_details_layout.itemAt(5).widget()
+        template_qty_label = template_details_layout.itemAt(2).widget()
+        template_qty_edit = template_details_layout.itemAt(3).widget()
+        template_duration_label = template_details_layout.itemAt(5).widget()
+        template_duration_edit = template_details_layout.itemAt(6).widget()
         if (
             template_select_button is None
             or template_qty_label is None
@@ -294,6 +311,9 @@ class MainWindow(QMainWindow):
         details_layout.addItem(
             self._clone_spacer(template_details_layout.itemAt(0).spacerItem())
         )
+        details_layout.addItem(
+            self._clone_spacer(template_details_layout.itemAt(1).spacerItem())
+        )
         qty_label = QLabel()
         qty_edit = QLineEdit()
         self._copy_widget_properties(template_qty_label, qty_label, ("font",))
@@ -304,7 +324,7 @@ class MainWindow(QMainWindow):
         details_layout.addWidget(qty_label)
         details_layout.addWidget(qty_edit)
         details_layout.addItem(
-            self._clone_spacer(template_details_layout.itemAt(3).spacerItem())
+            self._clone_spacer(template_details_layout.itemAt(4).spacerItem())
         )
         duration_label = QLabel()
         duration_edit = QLineEdit()
@@ -315,9 +335,6 @@ class MainWindow(QMainWindow):
         duration_label.setText(template_duration_label.text())
         details_layout.addWidget(duration_label)
         details_layout.addWidget(duration_edit)
-        details_layout.addItem(
-            self._clone_spacer(template_details_layout.itemAt(6).spacerItem())
-        )
 
         row_layout.addLayout(path_layout)
         row_layout.addLayout(details_layout)
@@ -326,7 +343,8 @@ class MainWindow(QMainWindow):
         self._copy_layout_properties(template_details_layout, details_layout)
         self._configure_input_row(row_layout, position)
         line_edit.textChanged.connect(self._save_settings)
-        return row_layout
+
+        return row_frame, row_layout
 
     @staticmethod
     def _copy_widget_properties(
@@ -365,32 +383,21 @@ class MainWindow(QMainWindow):
     def _sync_input_rows(self, requested_count: int) -> None:
         while len(self._input_rows) < requested_count:
             position = len(self._input_rows) + 1
-            row_layout = self._create_input_row(position)
-            last_row_index = self._input_rows_layout.indexOf(self._input_rows[-1])
-            self._input_rows_layout.insertLayout(last_row_index + 1, row_layout)
+            row_frame, row_layout = self._create_input_row(position)
+            last_frame_index = self._input_rows_layout.indexOf(
+                self._input_row_frames[-1]
+            )
+            self._input_rows_layout.insertWidget(last_frame_index + 1, row_frame)
+            self._input_row_frames.append(row_frame)
             self._input_rows.append(row_layout)
 
         while len(self._input_rows) > requested_count:
-            row_layout = self._input_rows.pop()
-            layout_index = self._input_rows_layout.indexOf(row_layout)
-            self._input_rows_layout.takeAt(layout_index)
-            row_layout.setParent(None)
-            while row_layout.count():
-                item = row_layout.takeAt(0)
-                child_layout = item.layout()
-                if child_layout is not None:
-                    while child_layout.count():
-                        child_item = child_layout.takeAt(0)
-                        widget = child_item.widget()
-                        if widget is not None:
-                            widget.setParent(None)
-                            widget.deleteLater()
-                    child_layout.deleteLater()
-                widget = item.widget()
-                if widget is not None:
-                    widget.setParent(None)
-                    widget.deleteLater()
-            row_layout.deleteLater()
+            self._input_rows.pop()
+            row_frame = self._input_row_frames.pop()
+            frame_index = self._input_rows_layout.indexOf(row_frame)
+            self._input_rows_layout.takeAt(frame_index)
+            row_frame.setParent(None)
+            row_frame.deleteLater()
 
     def _configure_output_row(self, row_layout: QHBoxLayout, position: int) -> None:
         label = row_layout.itemAt(0).widget()
@@ -408,8 +415,18 @@ class MainWindow(QMainWindow):
         )
         line_edit.textChanged.connect(self._update_forecast_status)
 
-    def _create_output_row(self, position: int) -> QHBoxLayout:
-        row_layout = QHBoxLayout()
+    def _create_output_row(self, position: int) -> tuple[QFrame, QHBoxLayout]:
+        row_frame = QFrame(self._output_row_frames[0].parentWidget())
+        row_frame.setObjectName(f"frame_output_row_{position}")
+        row_frame.setFrameShape(QFrame.Shape.StyledPanel)
+        row_frame.setFrameShadow(QFrame.Shadow.Raised)
+        template_frame_layout = self._output_row_frames[0].layout()
+        if template_frame_layout is not None:
+            margins = template_frame_layout.contentsMargins()
+            row_frame.setContentsMargins(
+                margins.left(), margins.top(), margins.right(), margins.bottom()
+            )
+        row_layout = QHBoxLayout(row_frame)
         row_layout.setObjectName(f"horizontalLayout_out_{position}")
 
         label = QLabel(f"Répertoire de sortie {position}")
@@ -432,30 +449,27 @@ class MainWindow(QMainWindow):
         self._copy_layout_properties(template_row, row_layout)
         self._configure_output_row(row_layout, position)
         line_edit.textChanged.connect(self._save_settings)
-        return row_layout
+
+        return row_frame, row_layout
 
     def _sync_output_rows(self, requested_count: int) -> None:
         while len(self._output_rows) < requested_count:
             position = len(self._output_rows) + 1
-            row_layout = self._create_output_row(position)
-            last_row_index = self._output_rows_layout.indexOf(self._output_rows[-1])
-            self._output_rows_layout.insertLayout(last_row_index + 1, row_layout)
+            row_frame, row_layout = self._create_output_row(position)
+            last_frame_index = self._output_rows_layout.indexOf(
+                self._output_row_frames[-1]
+            )
+            self._output_rows_layout.insertWidget(last_frame_index + 1, row_frame)
+            self._output_row_frames.append(row_frame)
             self._output_rows.append(row_layout)
 
         while len(self._output_rows) > requested_count:
-            row_layout = self._output_rows.pop()
-            layout_index = self._output_rows_layout.indexOf(row_layout)
-            self._output_rows_layout.takeAt(layout_index)
-            row_layout.setParent(None)
-
-            while row_layout.count():
-                item = row_layout.takeAt(0)
-                widget = item.widget()
-                if widget is not None:
-                    widget.setParent(None)
-                    widget.deleteLater()
-
-            row_layout.deleteLater()
+            self._output_rows.pop()
+            row_frame = self._output_row_frames.pop()
+            frame_index = self._output_rows_layout.indexOf(row_frame)
+            self._output_rows_layout.takeAt(frame_index)
+            row_frame.setParent(None)
+            row_frame.deleteLater()
 
     @staticmethod
     def _normalized_directory_path(directory: str) -> str:
