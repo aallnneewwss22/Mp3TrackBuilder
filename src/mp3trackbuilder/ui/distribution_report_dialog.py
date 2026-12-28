@@ -67,6 +67,15 @@ class DistributionReportDialog(QDialog):
             QLabel, "failedFilesLabel"
         )
 
+        # Preserve the public widget attributes exposed by the previous
+        # implementation while the widgets themselves are defined in Qt Designer.
+        self.source_table = self._source_table
+        self.destination_table = self._destination_table
+        self.exhausted_list = (
+            self._exhausted_list if result.exhausted_sources else None
+        )
+        self.copy_errors_view = self._errors_view if result.copy_errors else None
+
         warning_reasons = []
         if result.excess_total:
             warning_reasons.append("fichiers excédentaires")
