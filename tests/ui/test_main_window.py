@@ -582,10 +582,15 @@ def test_non_empty_saved_output_directories_are_checked_when_window_is_shown(
     settings_store.set_value(output_directory_key(2), str(output_two))
 
     confirmations = []
+
+    def reject_confirmation(*args):
+        confirmations.append(args)
+        return main_window.QMessageBox.StandardButton.No
     monkeypatch.setattr(
         main_window.QMessageBox,
         "question",
-        lambda *args: confirmations.append(args) or main_window.QMessageBox.StandardButton.No,
+        reject_confirmation,
+
     )
 
     window = MainWindow(settings_store=settings_store)
@@ -617,6 +622,10 @@ def test_new_non_empty_output_directory_is_checked_after_selection(
     assert button is not None
 
     confirmations = []
+
+    def reject_confirmation(*args):
+        confirmations.append(args)
+        return main_window.QMessageBox.StandardButton.No
     monkeypatch.setattr(
         main_window.QFileDialog,
         "getExistingDirectory",
@@ -625,7 +634,8 @@ def test_new_non_empty_output_directory_is_checked_after_selection(
     monkeypatch.setattr(
         main_window.QMessageBox,
         "question",
-        lambda *args: confirmations.append(args) or main_window.QMessageBox.StandardButton.No,
+        reject_confirmation,
+
     )
 
     button.click()
