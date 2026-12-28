@@ -37,7 +37,9 @@ def test_main_window_loads_designer_ui(qtbot):
 def test_main_window_is_left_aligned_and_vertically_centered(qtbot, monkeypatch):
     from mp3trackbuilder.ui import main_window
 
-    monkeypatch.setattr(main_window.MainWindow, "_check_output_directories", lambda self: None)
+    monkeypatch.setattr(
+        main_window.MainWindow, "_check_output_directories", lambda self: None
+    )
     window = MainWindow()
     qtbot.addWidget(window)
     window.show()
