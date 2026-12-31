@@ -127,7 +127,7 @@ def _run_distribution(
         sources,
         outputs,
         files_per_output_directory,
-        require_empty_outputs=not preview,
+        require_empty_outputs=True,
     )
 
     source_files = [collect_mp3_files(directory) for directory in sources]
