@@ -25,7 +25,11 @@ from PySide6.QtWidgets import (
 from mp3trackbuilder.config import APP_CONFIG
 from mp3trackbuilder.core.configuration import ApplicationConfig
 from mp3trackbuilder.core.settings import SettingsStore
-from mp3trackbuilder.distribution import DistributionError, distribute_mp3_files
+from mp3trackbuilder.distribution import (
+    DistributionError,
+    distribute_mp3_files,
+    preview_mp3_distribution,
+)
 from mp3trackbuilder.mp3_analysis import analyze_mp3_directory, format_duration
 from mp3trackbuilder.settings_keys import (
     FILES_PER_OUTPUT_DIRECTORY_KEY,
@@ -35,6 +39,9 @@ from mp3trackbuilder.settings_keys import (
     output_directory_key,
 )
 from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
+from mp3trackbuilder.ui.compact_distribution_report_dialog import (
+    CompactDistributionReportDialog,
+)
 
 
 class MainWindow(QMainWindow):
@@ -206,7 +213,48 @@ class MainWindow(QMainWindow):
         self.move(frame_geometry.topLeft())
         if not self._initial_output_check_scheduled:
             self._initial_output_check_scheduled = True
-            QTimer.singleShot(0, self._check_output_directories)
+            QTimer.singleShot(0, self._initialize_startup_views)
+
+    def _initialize_startup_views(self) -> None:
+        """Run the existing startup check and show a non-destructive forecast."""
+        self._check_output_directories()
+        source_directories = [
+            Path(self._input_line_edit(row_layout).text()).expanduser()
+            for row_layout in self._input_rows
+            if self._input_line_edit(row_layout).text().strip()
+        ]
+        output_directories = [
+            Path(row_layout.itemAt(1).widget().text()).expanduser()
+            for row_layout in self._output_rows
+            if row_layout.itemAt(1).widget().text().strip()
+        ]
+        try:
+            result = preview_mp3_distribution(
+                source_directories,
+                output_directories,
+                self._spin_box_fpr.value(),
+            )
+            error_message = None
+        except (DistributionError, OSError) as error:
+            result = None
+            error_message = str(error)
+
+        self._compact_preview_dialog = CompactDistributionReportDialog(
+            result, error_message=error_message, parent=self
+        )
+        self._compact_preview_dialog.adjustSize()
+        main_geometry = self.frameGeometry()
+        screen = self.screen()
+        x = main_geometry.right() + 1
+        y = main_geometry.center().y() - self._compact_preview_dialog.height() // 2
+        if screen is not None:
+            available = screen.availableGeometry()
+            y = max(
+                available.top(),
+                min(y, available.bottom() - self._compact_preview_dialog.height() + 1),
+            )
+        self._compact_preview_dialog.move(x, y)
+        self._compact_preview_dialog.show()
 
     def _restore_spin_box(self, spin_box: QSpinBox, key: str) -> None:
         stored_value = self._settings_store.value(key)
