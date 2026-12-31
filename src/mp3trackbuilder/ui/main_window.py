@@ -568,8 +568,9 @@ class MainWindow(QMainWindow):
                 "réservés Windows et les espaces ou points en fin de nom."
             )
         )
-        self._folder_name_edit.style().unpolish(self._folder_name_edit)
-        self._folder_name_edit.style().polish(self._folder_name_edit)
+        self._folder_name_edit.setStyleSheet(
+            "" if name_is_valid else "QLineEdit { background-color: #ffe0e0; }"
+        )
         self._create_folders_button.setEnabled(
             name_is_valid and self._reference_directory is not None
         )
