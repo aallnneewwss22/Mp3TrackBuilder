@@ -623,12 +623,12 @@ class MainWindow(QMainWindow):
         ]
         collisions = [directory for directory in directories if directory.exists()]
         if collisions:
-            collision_list = "\\n".join(str(directory.name) for directory in collisions)
+            collision_list = "\n".join(str(directory.name) for directory in collisions)
             QMessageBox.warning(
                 self,
                 "Création impossible",
                 "Aucun répertoire n'a été créé, car les noms suivants existent "
-                f"déjà :\\n{collision_list}",
+                f"déjà :\n{collision_list}",
             )
             return
 
@@ -647,8 +647,8 @@ class MainWindow(QMainWindow):
             details = f"Erreur : {error}"
             if rollback_errors:
                 details += (
-                    "\\nCertains répertoires créés n'ont pas pu être retirés :\\n"
-                    + "\\n".join(rollback_errors)
+                    "\nCertains répertoires créés n'ont pas pu être retirés :\n"
+                    + "\n".join(rollback_errors)
                 )
             QMessageBox.warning(
                 self,
