@@ -42,7 +42,11 @@ class DistributionResult:
 
 
 def _validate_directories(
-    sources: list[Path], outputs: list[Path], files_per_output: int
+    sources: list[Path],
+    outputs: list[Path],
+    files_per_output: int,
+    *,
+    require_empty_outputs: bool = True,
 ) -> None:
     if not sources:
         raise DistributionError("Aucun répertoire source valide n'est sélectionné.")
@@ -77,14 +81,15 @@ def _validate_directories(
             raise DistributionError(
                 f"Le répertoire de destination n'existe pas : {directory}"
             )
-        try:
-            next(directory.iterdir())
-        except StopIteration:
-            continue
-        raise DistributionError(
-            "Le répertoire de destination n'est pas vide : "
-            f"{directory}. Aucun fichier n'a été copié."
-        )
+        if require_empty_outputs:
+            try:
+                next(directory.iterdir())
+            except StopIteration:
+                continue
+            raise DistributionError(
+                "Le répertoire de destination n'est pas vide : "
+                f"{directory}. Aucun fichier n'a été copié."
+            )
 
 
 def _copy_without_overwrite(source: Path, destination: Path) -> None:
@@ -104,19 +109,26 @@ def _copy_without_overwrite(source: Path, destination: Path) -> None:
         raise
 
 
-def distribute_mp3_files(
+def _run_distribution(
     source_directories: list[Path],
     output_directories: list[Path],
     files_per_output_directory: int,
+    *,
+    preview: bool,
 ) -> DistributionResult:
-    """Copy MP3 files round-robin from sources into numbered output folders."""
+    """Calculate a distribution, optionally without writing destination files."""
     sources = [
         Path(directory).expanduser().resolve() for directory in source_directories
     ]
     outputs = [
         Path(directory).expanduser().resolve() for directory in output_directories
     ]
-    _validate_directories(sources, outputs, files_per_output_directory)
+    _validate_directories(
+        sources,
+        outputs,
+        files_per_output_directory,
+        require_empty_outputs=not preview,
+    )
 
     source_files = [collect_mp3_files(directory) for directory in sources]
     progress = [
@@ -166,17 +178,20 @@ def distribute_mp3_files(
             positions[source_index] += 1
             made_progress = True
 
-            try:
-                _copy_without_overwrite(source_file, destination_file)
-            except OSError as error:
-                copy_errors.append(f"{source_file} → {destination_file} : {error}")
-                failed_files.append(source_file)
-                continue
+            if not preview:
+                try:
+                    _copy_without_overwrite(source_file, destination_file)
+                except OSError as error:
+                    copy_errors.append(
+                        f"{source_file} → {destination_file} : {error}"
+                    )
+                    failed_files.append(source_file)
+                    continue
 
             progress[source_index].copied += 1
             copied_total += 1
             output_counts[output_index] += 1
-            duration = read_mp3_duration(destination_file)
+            duration = read_mp3_duration(source_file if preview else destination_file)
             if duration is None:
                 progress[source_index].unreadable_duration_count += 1
                 output_unreadable_duration_counts[output_index] += 1
@@ -216,4 +231,32 @@ def distribute_mp3_files(
         output_directories=outputs,
         output_duration_seconds=output_duration_seconds,
         output_unreadable_duration_counts=output_unreadable_duration_counts,
+    )
+
+
+def distribute_mp3_files(
+    source_directories: list[Path],
+    output_directories: list[Path],
+    files_per_output_directory: int,
+) -> DistributionResult:
+    """Copy MP3 files round-robin from sources into numbered output folders."""
+    return _run_distribution(
+        source_directories,
+        output_directories,
+        files_per_output_directory,
+        preview=False,
+    )
+
+
+def preview_mp3_distribution(
+    source_directories: list[Path],
+    output_directories: list[Path],
+    files_per_output_directory: int,
+) -> DistributionResult:
+    """Project a distribution without creating or changing any destination file."""
+    return _run_distribution(
+        source_directories,
+        output_directories,
+        files_per_output_directory,
+        preview=True,
     )
