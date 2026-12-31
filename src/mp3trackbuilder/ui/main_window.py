@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QFile, QIODevice, QPoint, QTimer
-from PySide6.QtGui import QShowEvent
+from PySide6.QtGui import QMoveEvent, QResizeEvent, QShowEvent
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -25,7 +25,11 @@ from PySide6.QtWidgets import (
 from mp3trackbuilder.config import APP_CONFIG
 from mp3trackbuilder.core.configuration import ApplicationConfig
 from mp3trackbuilder.core.settings import SettingsStore
-from mp3trackbuilder.distribution import DistributionError, distribute_mp3_files
+from mp3trackbuilder.distribution import (
+    DistributionError,
+    distribute_mp3_files,
+    preview_mp3_distribution,
+)
 from mp3trackbuilder.mp3_analysis import analyze_mp3_directory, format_duration
 from mp3trackbuilder.settings_keys import (
     FILES_PER_OUTPUT_DIRECTORY_KEY,
@@ -33,6 +37,9 @@ from mp3trackbuilder.settings_keys import (
     OUTPUT_COUNT_KEY,
     input_directory_key,
     output_directory_key,
+)
+from mp3trackbuilder.ui.compact_distribution_report_dialog import (
+    CompactDistributionReportDialog,
 )
 from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
 
@@ -47,6 +54,10 @@ class MainWindow(QMainWindow):
         self._settings_store = settings_store or SettingsStore(config)
         self._restoring_settings = True
         self._initial_output_check_scheduled = False
+        self._preview_refresh_timer = QTimer(self)
+        self._preview_refresh_timer.setSingleShot(True)
+        self._preview_refresh_timer.setInterval(250)
+        self._preview_refresh_timer.timeout.connect(self._refresh_compact_preview)
 
         ui_path = Path(__file__).with_name("main_window.ui")
         ui_file = QFile(str(ui_path))
@@ -206,7 +217,66 @@ class MainWindow(QMainWindow):
         self.move(frame_geometry.topLeft())
         if not self._initial_output_check_scheduled:
             self._initial_output_check_scheduled = True
-            QTimer.singleShot(0, self._check_output_directories)
+            QTimer.singleShot(0, self._initialize_startup_views)
+
+    def moveEvent(self, event: QMoveEvent) -> None:
+        """Keep the compact forecast beside the main window when it moves."""
+        super().moveEvent(event)
+        self._position_compact_preview_dialog()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        """Keep the compact forecast beside the main window when it resizes."""
+        super().resizeEvent(event)
+        self._position_compact_preview_dialog()
+
+    def _position_compact_preview_dialog(self) -> None:
+        """Place the compact forecast against the main window's right edge."""
+        dialog = getattr(self, "_compact_preview_dialog", None)
+        if dialog is None or not dialog.isVisible():
+            return
+
+        main_geometry = self.frameGeometry()
+        screen = self.screen()
+        y = main_geometry.center().y() - dialog.height() // 2
+        if screen is not None:
+            available = screen.availableGeometry()
+            y = max(
+                available.top(),
+                min(y, available.bottom() - dialog.height() + 1),
+            )
+        dialog.move(main_geometry.right() + 1, y)
+
+    def _initialize_startup_views(self) -> None:
+        """Run the existing startup check and show a non-destructive forecast."""
+        self._check_output_directories()
+        source_directories = [
+            Path(self._input_line_edit(row_layout).text()).expanduser()
+            for row_layout in self._input_rows
+            if self._input_line_edit(row_layout).text().strip()
+        ]
+        output_directories = [
+            Path(row_layout.itemAt(1).widget().text()).expanduser()
+            for row_layout in self._output_rows
+            if row_layout.itemAt(1).widget().text().strip()
+        ]
+        try:
+            result = preview_mp3_distribution(
+                source_directories,
+                output_directories,
+                self._spin_box_fpr.value(),
+            )
+            error_message = None
+        except (DistributionError, OSError) as error:
+            result = None
+            error_message = str(error)
+
+        self._compact_preview_dialog = CompactDistributionReportDialog(
+            result, error_message=error_message, parent=self
+        )
+        self._compact_preview_dialog.adjustSize()
+        self._position_compact_preview_dialog()
+        self._compact_preview_dialog.show()
+        self._position_compact_preview_dialog()
 
     def _restore_spin_box(self, spin_box: QSpinBox, key: str) -> None:
         stored_value = self._settings_store.value(key)
@@ -846,7 +916,51 @@ class MainWindow(QMainWindow):
 
         DistributionReportDialog(result, self).exec()
 
+    def _refresh_compact_preview(self) -> None:
+        """Recalculate the visible compact forecast after distribution inputs change."""
+        dialog = getattr(self, "_compact_preview_dialog", None)
+        if dialog is None or not dialog.isVisible():
+            return
+
+        source_directories = [
+            Path(self._input_line_edit(row_layout).text()).expanduser()
+            for row_layout in self._input_rows
+            if self._input_line_edit(row_layout).text().strip()
+        ]
+        output_directories = [
+            Path(row_layout.itemAt(1).widget().text()).expanduser()
+            for row_layout in self._output_rows
+            if row_layout.itemAt(1).widget().text().strip()
+        ]
+        try:
+            result = preview_mp3_distribution(
+                source_directories,
+                output_directories,
+                self._spin_box_fpr.value(),
+            )
+            error_message = None
+        except (DistributionError, OSError) as error:
+            result = None
+            error_message = str(error)
+
+        was_visible = dialog.isVisible()
+        updated_dialog = CompactDistributionReportDialog(
+            result, error_message=error_message, parent=self
+        )
+        dialog.close()
+        dialog.deleteLater()
+        self._compact_preview_dialog = updated_dialog
+        if was_visible:
+            updated_dialog.show()
+            self._position_compact_preview_dialog()
+
     def _update_forecast_status(self, *_args) -> None:
+        if (
+            getattr(self, "_compact_preview_dialog", None) is not None
+            and self._compact_preview_dialog.isVisible()
+        ):
+            self._preview_refresh_timer.start()
+
         total_mp3_files = 0
         input_directory_count = 0
         for row_layout in self._input_rows:
