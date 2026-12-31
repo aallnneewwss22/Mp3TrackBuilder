@@ -6,7 +6,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QFile, QIODevice, QPoint, QTimer
-from PySide6.QtGui import QShowEvent
+from PySide6.QtGui import QMoveEvent, QResizeEvent, QShowEvent
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -215,6 +215,33 @@ class MainWindow(QMainWindow):
             self._initial_output_check_scheduled = True
             QTimer.singleShot(0, self._initialize_startup_views)
 
+    def moveEvent(self, event: QMoveEvent) -> None:
+        """Keep the compact forecast beside the main window when it moves."""
+        super().moveEvent(event)
+        self._position_compact_preview_dialog()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:
+        """Keep the compact forecast beside the main window when it resizes."""
+        super().resizeEvent(event)
+        self._position_compact_preview_dialog()
+
+    def _position_compact_preview_dialog(self) -> None:
+        """Place the compact forecast against the main window's right edge."""
+        dialog = getattr(self, "_compact_preview_dialog", None)
+        if dialog is None or not dialog.isVisible():
+            return
+
+        main_geometry = self.frameGeometry()
+        screen = self.screen()
+        y = main_geometry.center().y() - dialog.height() // 2
+        if screen is not None:
+            available = screen.availableGeometry()
+            y = max(
+                available.top(),
+                min(y, available.bottom() - dialog.height() + 1),
+            )
+        dialog.move(main_geometry.right() + 1, y)
+
     def _initialize_startup_views(self) -> None:
         """Run the existing startup check and show a non-destructive forecast."""
         self._check_output_directories()
@@ -243,18 +270,9 @@ class MainWindow(QMainWindow):
             result, error_message=error_message, parent=self
         )
         self._compact_preview_dialog.adjustSize()
-        main_geometry = self.frameGeometry()
-        screen = self.screen()
-        x = main_geometry.right() + 1
-        y = main_geometry.center().y() - self._compact_preview_dialog.height() // 2
-        if screen is not None:
-            available = screen.availableGeometry()
-            y = max(
-                available.top(),
-                min(y, available.bottom() - self._compact_preview_dialog.height() + 1),
-            )
-        self._compact_preview_dialog.move(x, y)
+        self._position_compact_preview_dialog()
         self._compact_preview_dialog.show()
+        self._position_compact_preview_dialog()
 
     def _restore_spin_box(self, spin_box: QSpinBox, key: str) -> None:
         stored_value = self._settings_store.value(key)
