@@ -38,7 +38,7 @@ def test_main_window_is_left_aligned_and_vertically_centered(qtbot, monkeypatch)
     from mp3trackbuilder.ui import main_window
 
     monkeypatch.setattr(
-        main_window.MainWindow, "_check_output_directories", lambda self: None
+        main_window.MainWindow, "_initialize_startup_views", lambda self: None
     )
     window = MainWindow()
     qtbot.addWidget(window)
@@ -1364,7 +1364,11 @@ def test_startup_shows_compact_non_destructive_distribution_preview(
     (source / "track.mp3").write_text("audio", encoding="utf-8")
     monkeypatch.setattr(distribution, "read_mp3_duration", lambda _path: 45.0)
 
-    window = MainWindow()
+    settings_backend = QSettings(
+        str(tmp_path / "settings.ini"), QSettings.Format.IniFormat
+    )
+    settings_store = SettingsStore(APP_CONFIG, settings_backend)
+    window = MainWindow(settings_store=settings_store)
     qtbot.addWidget(window)
     source_edit = window.findChild(QLineEdit, "lineEdit_in_1")
     output_edit = window.findChild(QLineEdit, "lineEdit_out_1")
