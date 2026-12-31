@@ -1356,7 +1356,6 @@ def test_startup_shows_compact_non_destructive_distribution_preview(
     qtbot, monkeypatch, tmp_path
 ):
     from mp3trackbuilder import distribution
-    from mp3trackbuilder.ui import main_window
 
     source = tmp_path / "source"
     output = tmp_path / "output"
