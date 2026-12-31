@@ -1188,3 +1188,147 @@ def test_distribution_report_lists_only_the_present_warning_reasons(qtbot, tmp_p
     assert status_label.text() == (
         "Distribution terminée avec points à signaler (erreurs de copie)"
     )
+
+
+def test_reference_directory_button_selects_directory_and_enables_creation(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    reference_directory = tmp_path / "reference"
+    reference_directory.mkdir()
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    name_edit = window.findChild(QLineEdit, "lineEdit")
+    select_button = window.findChild(QPushButton, "pushButtonSelRef")
+    create_button = window.findChild(QPushButton, "pushButton_create")
+    assert name_edit is not None
+    assert select_button is not None
+    assert create_button is not None
+
+    name_edit.setText("Album")
+    assert not create_button.isEnabled()
+
+    monkeypatch.setattr(
+        main_window.QFileDialog,
+        "getExistingDirectory",
+        lambda *args: str(reference_directory),
+    )
+
+    select_button.click()
+
+    assert window._reference_directory == reference_directory
+    assert create_button.isEnabled()
+
+
+def test_folder_name_validation_rejects_invalid_windows_names(qtbot):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    name_edit = window.findChild(QLineEdit, "lineEdit")
+    create_button = window.findChild(QPushButton, "pushButton_create")
+    assert name_edit is not None
+    assert create_button is not None
+
+    for invalid_name in ("", ".", "..", "bad/name", "bad\\\\name", "bad?", "CON", "name."):
+        name_edit.setText(invalid_name)
+        assert not name_edit.property("valid")
+        assert not create_button.isEnabled()
+
+    name_edit.setText("Album_")
+    assert name_edit.property("valid")
+
+
+def test_create_button_creates_numbered_output_folders(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    reference_directory = tmp_path / "reference"
+    reference_directory.mkdir()
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    window._reference_directory = reference_directory
+    name_edit = window.findChild(QLineEdit, "lineEdit")
+    count_spin_box = window.findChild(QSpinBox, "spinBox_FOLD")
+    create_button = window.findChild(QPushButton, "pushButton_create")
+    assert name_edit is not None
+    assert count_spin_box is not None
+    assert create_button is not None
+
+    name_edit.setText("Album")
+    count_spin_box.setValue(3)
+    window._update_folder_name_validity()
+    information_messages = []
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "information",
+        lambda *args: information_messages.append(args[2]),
+    )
+
+    create_button.click()
+
+    assert sorted(path.name for path in reference_directory.iterdir()) == [
+        "Album001",
+        "Album002",
+        "Album003",
+    ]
+    assert len(information_messages) == 1
+    assert "3 répertoire(s) créé(s)" in information_messages[0]
+
+
+def test_create_button_does_not_create_any_folder_when_a_name_collides(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    reference_directory = tmp_path / "reference"
+    reference_directory.mkdir()
+    existing_directory = reference_directory / "Album002"
+    existing_directory.mkdir()
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    window._reference_directory = reference_directory
+    name_edit = window.findChild(QLineEdit, "lineEdit")
+    count_spin_box = window.findChild(QSpinBox, "spinBox_FOLD")
+    create_button = window.findChild(QPushButton, "pushButton_create")
+    assert name_edit is not None
+    assert count_spin_box is not None
+    assert create_button is not None
+
+    name_edit.setText("Album")
+    count_spin_box.setValue(3)
+    window._update_folder_name_validity()
+    warnings = []
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "warning",
+        lambda *args: warnings.append(args[2]),
+    )
+
+    create_button.click()
+
+    assert list(reference_directory.iterdir()) == [existing_directory]
+    assert len(warnings) == 1
+    assert "Album002" in warnings[0]
+    assert "Aucun répertoire n'a été créé" in warnings[0]
+
+
+def test_reference_directory_selection_can_be_cancelled(qtbot, monkeypatch, tmp_path):
+    from mp3trackbuilder.ui import main_window
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    select_button = window.findChild(QPushButton, "pushButtonSelRef")
+    assert select_button is not None
+
+    monkeypatch.setattr(
+        main_window.QFileDialog, "getExistingDirectory", lambda *args: ""
+    )
+
+    select_button.click()
+
+    assert window._reference_directory is None
