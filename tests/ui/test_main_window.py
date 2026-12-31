@@ -1374,6 +1374,9 @@ def test_startup_shows_compact_non_destructive_distribution_preview(
     output_edit = window.findChild(QLineEdit, "lineEdit_out_1")
     assert source_edit is not None
     assert output_edit is not None
+    capacity_spin_box = window.findChild(QSpinBox, "spinBox_FPR")
+    assert capacity_spin_box is not None
+    capacity_spin_box.setValue(1)
     source_edit.setText(str(source))
     output_edit.setText(str(output))
 
