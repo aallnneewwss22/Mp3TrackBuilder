@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from mp3trackbuilder.distribution import DistributionResult, SourceProgress
 from mp3trackbuilder.ui.compact_distribution_report_dialog import (
     CompactDistributionReportDialog,
