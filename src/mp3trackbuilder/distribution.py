@@ -42,11 +42,7 @@ class DistributionResult:
 
 
 def _validate_directories(
-    sources: list[Path],
-    outputs: list[Path],
-    files_per_output: int,
-    *,
-    require_empty_outputs: bool = True,
+    sources: list[Path], outputs: list[Path], files_per_output: int
 ) -> None:
     if not sources:
         raise DistributionError("Aucun répertoire source valide n'est sélectionné.")
@@ -81,15 +77,14 @@ def _validate_directories(
             raise DistributionError(
                 f"Le répertoire de destination n'existe pas : {directory}"
             )
-        if require_empty_outputs:
-            try:
-                next(directory.iterdir())
-            except StopIteration:
-                continue
-            raise DistributionError(
-                "Le répertoire de destination n'est pas vide : "
-                f"{directory}. Aucun fichier n'a été copié."
-            )
+        try:
+            next(directory.iterdir())
+        except StopIteration:
+            continue
+        raise DistributionError(
+            "Le répertoire de destination n'est pas vide : "
+            f"{directory}. Aucun fichier n'a été copié."
+        )
 
 
 def _copy_without_overwrite(source: Path, destination: Path) -> None:
@@ -123,12 +118,7 @@ def _run_distribution(
     outputs = [
         Path(directory).expanduser().resolve() for directory in output_directories
     ]
-    _validate_directories(
-        sources,
-        outputs,
-        files_per_output_directory,
-        require_empty_outputs=True,
-    )
+    _validate_directories(sources, outputs, files_per_output_directory)
 
     source_files = [collect_mp3_files(directory) for directory in sources]
     progress = [
