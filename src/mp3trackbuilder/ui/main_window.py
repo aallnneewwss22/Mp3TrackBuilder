@@ -38,10 +38,10 @@ from mp3trackbuilder.settings_keys import (
     input_directory_key,
     output_directory_key,
 )
-from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
 from mp3trackbuilder.ui.compact_distribution_report_dialog import (
     CompactDistributionReportDialog,
 )
+from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
 
 
 class MainWindow(QMainWindow):
