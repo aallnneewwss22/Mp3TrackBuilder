@@ -129,7 +129,9 @@ class MainWindow(QMainWindow):
 
         self._reference_directory: Path | None = None
         self._folder_name_edit = self.findChild(QLineEdit, "lineEdit")
-        self._folder_target_edit = self.findChild(QLineEdit, "lineEdit_foldertarget")
+        self._folder_target_edit = self.findChild(
+            QLineEdit, "lineEdit_foldertarget"
+        )
         self._folder_count_spin_box = self.findChild(QSpinBox, "spinBox_FOLD")
         self._select_reference_button = self.findChild(
             QPushButton, "pushButtonSelRef"
@@ -146,7 +148,6 @@ class MainWindow(QMainWindow):
 
         self._folder_name_edit.clear()
         self._folder_target_edit.clear()
-        self._folder_target_edit.setReadOnly(True)
         self._folder_name_edit.setPlaceholderText("Nom de base des répertoires")
         self._folder_count_spin_box.setRange(1, 999)
         self._folder_count_spin_box.setValue(1)
