@@ -1384,6 +1384,7 @@ def test_startup_shows_compact_non_destructive_distribution_preview(
     )
 
     report = window._compact_preview_dialog
+    assert report.source_table.item(0, 0) is not None, report.summary_label.text()
     assert report.source_table.item(0, 0).text() == "source"
     assert report.destination_table.item(0, 0).text() == "output"
     assert report.summary_label.text().startswith("1 prévus")
