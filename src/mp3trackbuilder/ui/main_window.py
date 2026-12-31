@@ -560,21 +560,24 @@ class MainWindow(QMainWindow):
         return reserved_name not in reserved_names
 
     def _update_folder_name_validity(self, *_args) -> None:
-        name_is_valid = self._is_valid_directory_name(
-            self._folder_name_edit.text()
-        )
+        folder_name = self._folder_name_edit.text()
+        name_is_valid = self._is_valid_directory_name(folder_name)
+        name_is_invalid = bool(folder_name) and not name_is_valid
+
         self._folder_name_edit.setProperty("valid", name_is_valid)
         self._folder_name_edit.setToolTip(
-            ""
-            if name_is_valid
-            else (
+            (
                 "Saisissez un nom de répertoire valide : les caractères "
                 '< > : " / \\ | ? * sont interdits, de même que les noms '
                 "réservés Windows et les espaces ou points en fin de nom."
             )
+            if name_is_invalid
+            else ""
         )
         self._folder_name_edit.setStyleSheet(
-            "" if name_is_valid else "QLineEdit { background-color: #ffe0e0; }"
+            "QLineEdit { background-color: #ffe0e0; }"
+            if name_is_invalid
+            else ""
         )
         self._create_folders_button.setEnabled(
             name_is_valid and self._reference_directory is not None
@@ -596,9 +599,6 @@ class MainWindow(QMainWindow):
 
         self._reference_directory = Path(selected_directory).expanduser().resolve()
         self._folder_target_edit.setText(str(self._reference_directory))
-        self.statusBar().showMessage(
-            f"Répertoire de référence : {self._reference_directory}", 5000
-        )
         self._update_folder_name_validity()
 
     def _create_output_folders(self, *_args) -> None:
