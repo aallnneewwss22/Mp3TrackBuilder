@@ -1350,3 +1350,45 @@ def test_reference_directory_selection_can_be_cancelled(qtbot, monkeypatch, tmp_
 
     assert window._reference_directory == previous_directory.resolve()
     assert target_edit.text() == str(previous_directory.resolve())
+
+
+def test_startup_shows_compact_non_destructive_distribution_preview(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder import distribution
+    from mp3trackbuilder.ui import main_window
+
+    source = tmp_path / "source"
+    output = tmp_path / "output"
+    source.mkdir()
+    output.mkdir()
+    (source / "track.mp3").write_text("audio", encoding="utf-8")
+    monkeypatch.setattr(distribution, "read_mp3_duration", lambda _path: 45.0)
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    source_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    output_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    assert source_edit is not None
+    assert output_edit is not None
+    source_edit.setText(str(source))
+    output_edit.setText(str(output))
+
+    window.show()
+    qtbot.waitUntil(
+        lambda: hasattr(window, "_compact_preview_dialog")
+        and window._compact_preview_dialog.isVisible()
+    )
+
+    report = window._compact_preview_dialog
+    assert report.source_table.item(0, 0).text() == "source"
+    assert report.destination_table.item(0, 0).text() == "output"
+    assert report.summary_label.text().startswith("1 prévus")
+    assert list(output.iterdir()) == []
+    assert report.isModal() is False
+    assert abs(
+        report.frameGeometry().left() - window.frameGeometry().right() - 1
+    ) <= 2
+
+    report.close()
+    window.close()
