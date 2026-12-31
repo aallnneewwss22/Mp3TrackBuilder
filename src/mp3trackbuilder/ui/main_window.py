@@ -127,6 +127,30 @@ class MainWindow(QMainWindow):
         if self._spin_box_fpr is None:
             raise RuntimeError("The files-per-output-directory spin box is missing.")
 
+        self._reference_directory: Path | None = None
+        self._folder_name_edit = self.findChild(QLineEdit, "lineEdit")
+        self._folder_count_spin_box = self.findChild(QSpinBox, "spinBox_FOLD")
+        self._select_reference_button = self.findChild(
+            QPushButton, "pushButtonSelRef"
+        )
+        self._create_folders_button = self.findChild(QPushButton, "pushButton_create")
+        if (
+            self._folder_name_edit is None
+            or self._folder_count_spin_box is None
+            or self._select_reference_button is None
+            or self._create_folders_button is None
+        ):
+            raise RuntimeError("The output-folder creation controls are incomplete.")
+
+        self._folder_name_edit.clear()
+        self._folder_name_edit.setPlaceholderText("Nom de base des répertoires")
+        self._folder_count_spin_box.setRange(1, 999)
+        self._folder_count_spin_box.setValue(1)
+        self._folder_name_edit.textChanged.connect(self._update_folder_name_validity)
+        self._select_reference_button.clicked.connect(self._select_reference_directory)
+        self._create_folders_button.clicked.connect(self._create_output_folders)
+        self._update_folder_name_validity()
+
         self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
         self._restore_directory_paths(self._input_rows, input_directory_key)
         self._restore_directory_paths(self._output_rows, output_directory_key)
@@ -509,6 +533,137 @@ class MainWindow(QMainWindow):
         for row_layout in self._output_rows:
             line_edits.append(row_layout.itemAt(1).widget())
         return line_edits
+
+    @staticmethod
+    def _is_valid_directory_name(name: str) -> bool:
+        if not name or name in {".", ".."} or name.endswith((" ", ".")):
+            return False
+        if any(ord(character) < 32 or character in '<>:"/\\|?*' for character in name):
+            return False
+
+        reserved_name = name.split(".", maxsplit=1)[0].upper()
+        reserved_names = {
+            "CON",
+            "PRN",
+            "AUX",
+            "NUL",
+            "CONIN$",
+            "CONOUT$",
+            *(f"COM{number}" for number in range(1, 10)),
+            *(f"LPT{number}" for number in range(1, 10)),
+        }
+        return reserved_name not in reserved_names
+
+    def _update_folder_name_validity(self, *_args) -> None:
+        name_is_valid = self._is_valid_directory_name(
+            self._folder_name_edit.text()
+        )
+        self._folder_name_edit.setProperty("valid", name_is_valid)
+        self._folder_name_edit.setToolTip(
+            ""
+            if name_is_valid
+            else (
+                "Saisissez un nom de répertoire valide : les caractères "
+                '< > : " / \\ | ? * sont interdits, de même que les noms '
+                "réservés Windows et les espaces ou points en fin de nom."
+            )
+        )
+        self._folder_name_edit.setStyleSheet(
+            "" if name_is_valid else "QLineEdit { background-color: #ffe0e0; }"
+        )
+        self._create_folders_button.setEnabled(
+            name_is_valid and self._reference_directory is not None
+        )
+
+    def _select_reference_directory(self, *_args) -> None:
+        initial_directory = (
+            str(self._reference_directory)
+            if self._reference_directory is not None
+            else str(Path.home())
+        )
+        selected_directory = QFileDialog.getExistingDirectory(
+            self,
+            "Sélectionner le répertoire de référence",
+            initial_directory,
+        )
+        if not selected_directory:
+            return
+
+        self._reference_directory = Path(selected_directory).expanduser().resolve()
+        self.statusBar().showMessage(
+            f"Répertoire de référence : {self._reference_directory}", 5000
+        )
+        self._update_folder_name_validity()
+
+    def _create_output_folders(self, *_args) -> None:
+        if (
+            self._reference_directory is None
+            or not self._reference_directory.is_dir()
+        ):
+            QMessageBox.warning(
+                self,
+                "Création impossible",
+                "Veuillez d'abord sélectionner un répertoire de référence valide.",
+            )
+            return
+
+        folder_name = self._folder_name_edit.text()
+        if not self._is_valid_directory_name(folder_name):
+            QMessageBox.warning(
+                self,
+                "Nom de répertoire invalide",
+                "Veuillez saisir un nom de répertoire valide.",
+            )
+            self._update_folder_name_validity()
+            return
+
+        folder_count = self._folder_count_spin_box.value()
+        directories = [
+            self._reference_directory / f"{folder_name}{number:03d}"
+            for number in range(1, folder_count + 1)
+        ]
+        collisions = [directory for directory in directories if directory.exists()]
+        if collisions:
+            collision_list = "\n".join(str(directory.name) for directory in collisions)
+            QMessageBox.warning(
+                self,
+                "Création impossible",
+                "Aucun répertoire n'a été créé, car les noms suivants existent "
+                f"déjà :\n{collision_list}",
+            )
+            return
+
+        created_directories = []
+        try:
+            for directory in directories:
+                directory.mkdir()
+                created_directories.append(directory)
+        except OSError as error:
+            rollback_errors = []
+            for directory in reversed(created_directories):
+                try:
+                    directory.rmdir()
+                except OSError as rollback_error:
+                    rollback_errors.append(f"{directory.name} : {rollback_error}")
+            details = f"Erreur : {error}"
+            if rollback_errors:
+                details += (
+                    "\nCertains répertoires créés n'ont pas pu être retirés :\n"
+                    + "\n".join(rollback_errors)
+                )
+            QMessageBox.warning(
+                self,
+                "Création incomplète",
+                "La création a été interrompue. " + details,
+            )
+            return
+
+        QMessageBox.information(
+            self,
+            "Création terminée",
+            f"{len(created_directories)} répertoire(s) créé(s) dans "
+            f"« {self._reference_directory} ».",
+        )
 
     def _select_directory(self, target_line_edit: QLineEdit) -> None:
         selected_directory = QFileDialog.getExistingDirectory(
