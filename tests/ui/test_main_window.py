@@ -1209,9 +1209,14 @@ def test_reference_directory_button_selects_directory_and_enables_creation(
     assert create_button is not None
     assert target_edit is not None
 
+    assert name_edit.text() == ""
+    assert name_edit.styleSheet() == ""
+    assert not create_button.isEnabled()
+
     name_edit.setText("Album")
     assert not create_button.isEnabled()
 
+    window.statusBar().showMessage("Message à conserver")
     monkeypatch.setattr(
         main_window.QFileDialog,
         "getExistingDirectory",
@@ -1222,6 +1227,7 @@ def test_reference_directory_button_selects_directory_and_enables_creation(
 
     assert window._reference_directory == reference_directory.resolve()
     assert target_edit.text() == str(reference_directory.resolve())
+    assert window.statusBar().currentMessage() == "Message à conserver"
     assert create_button.isEnabled()
 
 
