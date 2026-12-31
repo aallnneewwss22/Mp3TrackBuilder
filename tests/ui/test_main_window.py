@@ -1231,7 +1231,8 @@ def test_folder_name_validation_rejects_invalid_windows_names(qtbot):
     assert name_edit is not None
     assert create_button is not None
 
-    for invalid_name in ("", ".", "..", "bad/name", "bad\\\\name", "bad?", "CON", "name."):
+    invalid_names = ("", ".", "..", "bad/name", "bad\\\\name", "bad?", "CON", "name.")
+    for invalid_name in invalid_names:
         name_edit.setText(invalid_name)
         assert not name_edit.property("valid")
         assert not create_button.isEnabled()
