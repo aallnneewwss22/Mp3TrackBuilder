@@ -126,8 +126,11 @@ class MainWindow(QMainWindow):
         ):
             raise RuntimeError("The output rows UI is incomplete.")
 
+        spin_box_out.setMinimum(0)
         self._restore_spin_box(spin_box_out, OUTPUT_COUNT_KEY)
         first_output_layout.setObjectName("horizontalLayout_out_1")
+        self._output_template_frame = first_output_frame
+        self._output_template_layout = first_output_layout
         self._output_rows: list[QHBoxLayout] = [first_output_layout]
         self._output_row_frames: list[QFrame] = [first_output_frame]
         self._configure_output_row(first_output_layout, 1)
@@ -170,6 +173,7 @@ class MainWindow(QMainWindow):
         self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
         self._restore_directory_paths(self._input_rows, input_directory_key)
         self._restore_directory_paths(self._output_rows, output_directory_key)
+        self._update_cleanup_button_states()
         self._restoring_settings = False
 
         for row_layout in self._input_rows:
@@ -190,6 +194,14 @@ class MainWindow(QMainWindow):
             raise RuntimeError("The output cleanup button is missing.")
         clean_button.clicked.connect(
             lambda checked=False: self._confirm_clean_output_directories()
+        )
+
+        self._clean_input_button = self.findChild(QPushButton, "pushButton_cleanIN")
+        self._clean_output_button = self.findChild(QPushButton, "pushButton_cleanOUT")
+        if self._clean_input_button is None or self._clean_output_button is None:
+            raise RuntimeError("The input/output cleanup buttons are missing.")
+        self._clean_output_button.clicked.connect(
+            lambda checked=False: self._clean_missing_output_directories()
         )
 
         go_button = self.findChild(QPushButton, "pushButton_GO")
@@ -549,6 +561,21 @@ class MainWindow(QMainWindow):
             row_frame.setParent(None)
             row_frame.deleteLater()
 
+    def _update_cleanup_button_states(self) -> None:
+        """Enable cleanup controls when restored paths contain missing directories."""
+        missing_input = any(
+            bool(self._input_line_edit(row_layout).text().strip())
+            and not Path(self._input_line_edit(row_layout).text()).expanduser().is_dir()
+            for row_layout in self._input_rows
+        )
+        missing_output = any(
+            bool(row_layout.itemAt(1).widget().text().strip())
+            and not Path(row_layout.itemAt(1).widget().text()).expanduser().is_dir()
+            for row_layout in self._output_rows
+        )
+        self._clean_input_button.setEnabled(missing_input)
+        self._clean_output_button.setEnabled(missing_output)
+
     def _configure_output_row(self, row_layout: QHBoxLayout, position: int) -> None:
         label = row_layout.itemAt(0).widget()
         line_edit = row_layout.itemAt(1).widget()
@@ -571,11 +598,11 @@ class MainWindow(QMainWindow):
         )
 
     def _create_output_row(self, position: int) -> tuple[QFrame, QHBoxLayout]:
-        row_frame = QFrame(self._output_row_frames[0].parentWidget())
+        row_frame = QFrame(self._output_rows_layout.parentWidget())
         row_frame.setObjectName(f"frame_output_row_{position}")
         row_frame.setFrameShape(QFrame.Shape.StyledPanel)
         row_frame.setFrameShadow(QFrame.Shadow.Raised)
-        template_frame_layout = self._output_row_frames[0].layout()
+        template_frame_layout = self._output_template_frame.layout()
         if template_frame_layout is not None:
             margins = template_frame_layout.contentsMargins()
             row_frame.setContentsMargins(
@@ -592,7 +619,7 @@ class MainWindow(QMainWindow):
         row_layout.addWidget(line_edit, 1)
         row_layout.addWidget(select_button)
 
-        template_row = self._output_rows[0]
+        template_row = self._output_template_layout
         template_label = template_row.itemAt(0).widget()
         template_button = template_row.itemAt(2).widget()
         if template_label is None or template_button is None:
@@ -608,6 +635,13 @@ class MainWindow(QMainWindow):
         return row_frame, row_layout
 
     def _sync_output_rows(self, requested_count: int) -> None:
+        if requested_count > 0 and not self._output_rows:
+            self._output_template_frame.setParent(self._output_rows_layout.parentWidget())
+            self._output_rows_layout.addWidget(self._output_template_frame)
+            self._output_template_frame.show()
+            self._output_rows.append(self._output_template_layout)
+            self._output_row_frames.append(self._output_template_frame)
+
         while len(self._output_rows) < requested_count:
             position = len(self._output_rows) + 1
             row_frame, row_layout = self._create_output_row(position)
@@ -618,13 +652,45 @@ class MainWindow(QMainWindow):
             self._output_row_frames.append(row_frame)
             self._output_rows.append(row_layout)
 
-        while len(self._output_rows) > requested_count:
+        while len(self._output_rows) > max(requested_count, 1):
             self._output_rows.pop()
             row_frame = self._output_row_frames.pop()
             frame_index = self._output_rows_layout.indexOf(row_frame)
             self._output_rows_layout.takeAt(frame_index)
             row_frame.setParent(None)
             row_frame.deleteLater()
+
+        if requested_count == 0 and self._output_rows:
+            self._output_rows.pop()
+            template_frame = self._output_row_frames.pop()
+            frame_index = self._output_rows_layout.indexOf(template_frame)
+            self._output_rows_layout.takeAt(frame_index)
+            template_frame.hide()
+            template_frame.setParent(None)
+
+    def _clean_missing_output_directories(self) -> None:
+        """Keep only existing output directories and rebuild their displayed rows."""
+        existing_paths = [
+            row_layout.itemAt(1).widget().text().strip()
+            for row_layout in self._output_rows
+            if row_layout.itemAt(1).widget().text().strip()
+            and Path(row_layout.itemAt(1).widget().text()).expanduser().is_dir()
+        ]
+
+        self._restoring_settings = True
+        try:
+            spin_box_out = self.findChild(QSpinBox, "spinBox_out")
+            if spin_box_out is None:
+                raise RuntimeError("The output count spin box is missing.")
+            spin_box_out.setValue(len(existing_paths))
+            for row_layout, directory in zip(self._output_rows, existing_paths):
+                row_layout.itemAt(1).widget().setText(directory)
+        finally:
+            self._restoring_settings = False
+
+        self._save_settings()
+        self._clean_output_button.setEnabled(False)
+        self._update_forecast_status()
 
     @staticmethod
     def _normalized_directory_path(directory: str) -> str:
