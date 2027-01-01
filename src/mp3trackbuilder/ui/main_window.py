@@ -173,7 +173,6 @@ class MainWindow(QMainWindow):
         self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
         self._restore_directory_paths(self._input_rows, input_directory_key)
         self._restore_directory_paths(self._output_rows, output_directory_key)
-        self._update_cleanup_button_states()
         self._restoring_settings = False
 
         for row_layout in self._input_rows:
@@ -203,6 +202,7 @@ class MainWindow(QMainWindow):
         self._clean_output_button.clicked.connect(
             lambda checked=False: self._clean_missing_output_directories()
         )
+        self._update_cleanup_button_states()
 
         go_button = self.findChild(QPushButton, "pushButton_GO")
         if go_button is None:
