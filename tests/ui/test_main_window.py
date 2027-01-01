@@ -720,6 +720,86 @@ def test_clean_button_removes_output_contents_after_confirmation(
     assert list(output_directory.iterdir()) == []
 
 
+def test_global_clean_button_is_disabled_when_output_directories_are_empty_or_absent(
+    qtbot, tmp_path
+):
+    empty_directory = tmp_path / "empty_output"
+    empty_directory.mkdir()
+    missing_directory = tmp_path / "missing_output"
+
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(OUTPUT_COUNT_KEY, 2)
+    settings_store.set_value(output_directory_key(1), str(empty_directory))
+    settings_store.set_value(output_directory_key(2), str(missing_directory))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    clean_button = window.findChild(QPushButton, "pushButton_clean")
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    assert clean_button is not None
+    assert spin_box_out is not None
+    assert not clean_button.isEnabled()
+
+    spin_box_out.setValue(0)
+    assert not clean_button.isEnabled()
+
+
+def test_global_clean_button_is_enabled_for_nonempty_restored_directory(
+    qtbot, tmp_path
+):
+    output_directory = tmp_path / "output"
+    output_directory.mkdir()
+    (output_directory / "track.mp3").write_text("audio", encoding="utf-8")
+
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(OUTPUT_COUNT_KEY, 1)
+    settings_store.set_value(output_directory_key(1), str(output_directory))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    clean_button = window.findChild(QPushButton, "pushButton_clean")
+    assert clean_button is not None
+    assert clean_button.isEnabled()
+
+
+def test_global_clean_button_tracks_added_output_directories(qtbot, tmp_path):
+    empty_directory = tmp_path / "empty_output"
+    empty_directory.mkdir()
+    nonempty_directory = tmp_path / "nonempty_output"
+    nonempty_directory.mkdir()
+    (nonempty_directory / "track.mp3").write_text("audio", encoding="utf-8")
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    clean_button = window.findChild(QPushButton, "pushButton_clean")
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    first_output = window.findChild(QLineEdit, "lineEdit_out_1")
+    assert clean_button is not None
+    assert spin_box_out is not None
+    assert first_output is not None
+    assert not clean_button.isEnabled()
+
+    first_output.setText(str(empty_directory))
+    assert not clean_button.isEnabled()
+
+    first_output.setText(str(nonempty_directory))
+    assert clean_button.isEnabled()
+
+    first_output.clear()
+    assert not clean_button.isEnabled()
+
+    spin_box_out.setValue(2)
+    second_output = window.findChild(QLineEdit, "lineEdit_out_2")
+    assert second_output is not None
+    second_output.setText(str(nonempty_directory))
+    assert clean_button.isEnabled()
+
+
 def test_main_window_restores_saved_settings_and_directory_rows(qtbot, tmp_path):
     backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
     settings_store = SettingsStore(APP_CONFIG, backend)
