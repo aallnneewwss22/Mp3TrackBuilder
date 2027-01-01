@@ -73,6 +73,10 @@ class MainWindow(QMainWindow):
         if loaded_window is None:
             raise RuntimeError(f"Unable to load UI file: {loader.errorString()}")
 
+        # Keep the QUiLoader-created window alive. Some nested layouts loaded
+        # from the .ui file retain ownership through that window even after its
+        # central widget is transferred; dropping the wrapper can delete them.
+        self._loaded_window = loaded_window
         self.setWindowTitle(config.window_title)
         self.resize(loaded_window.size())
         self.setCentralWidget(loaded_window.takeCentralWidget())
@@ -636,8 +640,8 @@ class MainWindow(QMainWindow):
 
     def _sync_output_rows(self, requested_count: int) -> None:
         if requested_count > 0 and not self._output_rows:
-            self._output_template_frame.setParent(self._output_rows_layout.parentWidget())
-            self._output_rows_layout.addWidget(self._output_template_frame)
+            # Keep the Designer template parented to its original widget. Detaching
+            # it can invalidate its child layout in PySide6, preventing later reuse.
             self._output_template_frame.show()
             self._output_rows.append(self._output_template_layout)
             self._output_row_frames.append(self._output_template_frame)
@@ -662,11 +666,10 @@ class MainWindow(QMainWindow):
 
         if requested_count == 0 and self._output_rows:
             self._output_rows.pop()
-            template_frame = self._output_row_frames.pop()
-            frame_index = self._output_rows_layout.indexOf(template_frame)
-            self._output_rows_layout.takeAt(frame_index)
-            template_frame.hide()
-            template_frame.setParent(None)
+            self._output_row_frames.pop()
+            # Hide, but do not detach or delete, the Designer template: its
+            # layout is reused if the output count becomes positive again.
+            self._output_template_frame.hide()
 
     def _clean_missing_output_directories(self) -> None:
         """Keep only existing output directories and rebuild their displayed rows."""
