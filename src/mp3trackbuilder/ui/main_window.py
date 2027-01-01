@@ -683,6 +683,8 @@ class MainWindow(QMainWindow):
             if spin_box_out is None:
                 raise RuntimeError("The output count spin box is missing.")
             spin_box_out.setValue(len(existing_paths))
+            if not existing_paths:
+                self._output_template_layout.itemAt(1).widget().clear()
             for row_layout, directory in zip(self._output_rows, existing_paths):
                 row_layout.itemAt(1).widget().setText(directory)
         finally:
