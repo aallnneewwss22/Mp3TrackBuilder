@@ -80,6 +80,10 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(config.window_title)
         self.resize(loaded_window.size())
         self.setCentralWidget(loaded_window.takeCentralWidget())
+        self._clean_button = self.findChild(QPushButton, "pushButton_clean")
+        if self._clean_button is None:
+            raise RuntimeError("The output cleanup button is missing.")
+        self._clean_button.setEnabled(False)
         self.setMenuBar(loaded_window.menuBar())
         self.setStatusBar(loaded_window.statusBar())
         self.statusBar().setStyleSheet(
@@ -195,10 +199,6 @@ class MainWindow(QMainWindow):
         spin_box_out.valueChanged.connect(self._update_forecast_status)
         self._spin_box_fpr.valueChanged.connect(self._update_forecast_status)
 
-        self._clean_button = self.findChild(QPushButton, "pushButton_clean")
-        if self._clean_button is None:
-            raise RuntimeError("The output cleanup button is missing.")
-        self._clean_button.setEnabled(False)
         self._clean_button.clicked.connect(
             lambda checked=False: self._confirm_clean_output_directories()
         )
