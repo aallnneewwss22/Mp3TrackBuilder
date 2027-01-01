@@ -1085,6 +1085,7 @@ class MainWindow(QMainWindow):
             )
             return
 
+        self._update_clean_button_state()
         DistributionReportDialog(result, self).exec()
 
     def _refresh_compact_preview(self) -> None:
