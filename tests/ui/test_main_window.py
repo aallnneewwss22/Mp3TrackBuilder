@@ -65,7 +65,7 @@ def test_main_window_spin_boxes_have_expected_initial_values_and_ranges(qtbot):
     assert spin_box_in is not None
     assert spin_box_out is not None
 
-    assert spin_box_in.minimum() == 1
+    assert spin_box_in.minimum() == 0
     assert spin_box_in.maximum() == 10
     assert spin_box_in.value() == 1
     assert spin_box_out.minimum() == 0
@@ -1179,6 +1179,79 @@ def test_missing_directories_restored_from_settings_are_highlighted(
     assert clean_output_button is not None
     assert clean_input_button.isEnabled()
     assert clean_output_button.isEnabled()
+
+
+def test_clean_input_button_keeps_only_existing_directories_and_rebuilds_rows(
+    qtbot, tmp_path
+):
+    valid_one = tmp_path / "valid_one"
+    valid_two = tmp_path / "valid_two"
+    valid_one.mkdir()
+    valid_two.mkdir()
+    missing_one = tmp_path / "missing_one"
+    missing_two = tmp_path / "missing_two"
+
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(INPUT_COUNT_KEY, 4)
+    for position, directory in enumerate(
+        (valid_one, missing_one, valid_two, missing_two), start=1
+    ):
+        settings_store.set_value(input_directory_key(position), str(directory))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    clean_button = window.findChild(QPushButton, "pushButton_cleanIN")
+    assert spin_box_in is not None
+    assert clean_button is not None
+    assert spin_box_in.value() == 4
+    assert clean_button.isEnabled()
+
+    clean_button.click()
+
+    assert spin_box_in.value() == 2
+    assert window.findChild(QLineEdit, "lineEdit_in_1").text() == str(valid_one)
+    assert window.findChild(QLineEdit, "lineEdit_in_2").text() == str(valid_two)
+    assert not clean_button.isEnabled()
+    assert settings_store.value(INPUT_COUNT_KEY) == 2
+    assert settings_store.value(input_directory_key(1)) == str(valid_one)
+    assert settings_store.value(input_directory_key(2)) == str(valid_two)
+    qtbot.waitUntil(
+        lambda: window.findChild(QVBoxLayout, "verticalLayout_in_3") is None
+    )
+
+
+def test_clean_input_button_supports_zero_valid_directories(qtbot, tmp_path):
+    missing_one = tmp_path / "missing_one"
+    missing_two = tmp_path / "missing_two"
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(INPUT_COUNT_KEY, 2)
+    settings_store.set_value(input_directory_key(1), str(missing_one))
+    settings_store.set_value(input_directory_key(2), str(missing_two))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    spin_box_in = window.findChild(QSpinBox, "spinBox_in")
+    clean_button = window.findChild(QPushButton, "pushButton_cleanIN")
+    assert spin_box_in is not None
+    assert clean_button is not None
+    assert clean_button.isEnabled()
+
+    clean_button.click()
+
+    assert spin_box_in.value() == 0
+    assert window._input_rows == []
+    assert settings_store.value(INPUT_COUNT_KEY) == 0
+    assert not clean_button.isEnabled()
+
+    spin_box_in.setValue(1)
+    restored_line_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    assert restored_line_edit is not None
+    assert restored_line_edit.text() == ""
 
 
 def test_clean_output_button_keeps_only_existing_directories_and_rebuilds_rows(
