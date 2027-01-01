@@ -1138,6 +1138,40 @@ def test_input_indicators_are_recalculated_after_settings_restoration(
     assert duration_edit.text() == "00:02:00"
 
 
+def test_missing_directories_restored_from_settings_are_highlighted(
+    qtbot, tmp_path
+):
+    missing_source = tmp_path / "missing_source"
+    missing_output = tmp_path / "missing_output"
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(INPUT_COUNT_KEY, 1)
+    settings_store.set_value(OUTPUT_COUNT_KEY, 1)
+    settings_store.set_value(input_directory_key(1), str(missing_source))
+    settings_store.set_value(output_directory_key(1), str(missing_output))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    source_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    qty_edit = window.findChild(QLineEdit, "lineEdit_qty_in_1")
+    duration_edit = window.findChild(QLineEdit, "lineEdit_dur_in_1")
+    output_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    assert source_edit is not None
+    assert qty_edit is not None
+    assert duration_edit is not None
+    assert output_edit is not None
+
+    assert source_edit.text() == str(missing_source)
+    assert source_edit.styleSheet()
+    assert qty_edit.text() == "?"
+    assert qty_edit.styleSheet()
+    assert duration_edit.text() == "?"
+    assert duration_edit.styleSheet()
+    assert output_edit.text() == str(missing_output)
+    assert output_edit.styleSheet()
+
+
 def test_distribution_report_lists_all_warning_reasons(qtbot, tmp_path):
     from mp3trackbuilder.distribution import DistributionResult, SourceProgress
     from mp3trackbuilder.ui.distribution_report_dialog import DistributionReportDialog
