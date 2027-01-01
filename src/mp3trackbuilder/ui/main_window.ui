@@ -30,6 +30,16 @@
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_10">
                <item>
+                <widget class="QPushButton" name="pushButton_cleanIN">
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
+                 <property name="text">
+                  <string>Clean</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
                 <spacer name="horizontalSpacer_7">
                  <property name="orientation">
                   <enum>Qt::Horizontal</enum>
@@ -296,6 +306,16 @@
              <item>
               <layout class="QHBoxLayout" name="horizontalLayout_13">
                <item>
+                <widget class="QPushButton" name="pushButton_cleanOUT">
+                 <property name="enabled">
+                  <bool>false</bool>
+                 </property>
+                 <property name="text">
+                  <string>Clean</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
                 <spacer name="horizontalSpacer_14">
                  <property name="orientation">
                   <enum>Qt::Horizontal</enum>
@@ -477,7 +497,7 @@
              </font>
             </property>
             <property name="text">
-             <string>clean</string>
+             <string>CleanOUTfolders</string>
             </property>
            </widget>
           </item>
