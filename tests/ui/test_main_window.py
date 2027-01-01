@@ -1668,3 +1668,40 @@ def test_startup_shows_compact_non_destructive_distribution_preview(
 
     report.close()
     window.close()
+
+
+def test_global_clean_button_is_enabled_after_distribution(qtbot, monkeypatch, tmp_path):
+    from mp3trackbuilder import distribution
+    from mp3trackbuilder.ui import main_window
+
+    source = tmp_path / "source"
+    output = tmp_path / "output"
+    source.mkdir()
+    output.mkdir()
+    (source / "track.mp3").write_bytes(b"fake mp3")
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    source_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    output_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    go_button = window.findChild(QPushButton, "pushButton_GO")
+    clean_button = window.findChild(QPushButton, "pushButton_clean")
+    assert source_edit is not None
+    assert output_edit is not None
+    assert go_button is not None
+    assert clean_button is not None
+
+    source_edit.setText(str(source))
+    output_edit.setText(str(output))
+    assert not clean_button.isEnabled()
+
+    monkeypatch.setattr(distribution, "read_mp3_duration", lambda _path: 10.0)
+    monkeypatch.setattr(
+        main_window.DistributionReportDialog, "exec", lambda _dialog: 0
+    )
+
+    go_button.click()
+
+    assert (output / "001 - track.mp3").is_file()
+    assert clean_button.isEnabled()
