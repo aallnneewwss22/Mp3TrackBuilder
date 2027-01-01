@@ -330,7 +330,13 @@ class MainWindow(QMainWindow):
             raise TypeError("The input row indicators are missing.")
 
         directory = Path(directory_text).expanduser() if directory_text else None
-        if directory is None or not directory.is_dir():
+        directory_is_missing = directory is not None and not directory.is_dir()
+        self._set_missing_directory_state(
+            self._input_line_edit(row_layout), directory_is_missing
+        )
+        self._set_missing_directory_state(qty_edit, directory_is_missing)
+        self._set_missing_directory_state(duration_edit, directory_is_missing)
+        if directory is None or directory_is_missing:
             qty_edit.setText("?")
             duration_edit.setText("?")
             duration_edit.setToolTip("")
@@ -348,6 +354,25 @@ class MainWindow(QMainWindow):
         else:
             duration_edit.setToolTip("")
         duration_edit.setText(duration_text)
+
+    @staticmethod
+    def _set_missing_directory_state(line_edit: QLineEdit, is_missing: bool) -> None:
+        line_edit.setStyleSheet(
+            "QLineEdit { background-color: #ffe0e0; }" if is_missing else ""
+        )
+        line_edit.setToolTip(
+            "Ce répertoire n'existe pas ou n'est pas accessible."
+            if is_missing
+            else ""
+        )
+
+    def _update_output_directory_validity(self, line_edit: QLineEdit) -> None:
+        directory_text = line_edit.text().strip()
+        directory = Path(directory_text).expanduser() if directory_text else None
+        self._set_missing_directory_state(
+            line_edit,
+            directory is not None and not directory.is_dir(),
+        )
 
     def _configure_input_row(self, row_layout: QVBoxLayout, position: int) -> None:
         path_layout = row_layout.itemAt(0).layout()
@@ -539,6 +564,11 @@ class MainWindow(QMainWindow):
             lambda checked=False, target=line_edit: self._select_directory(target)
         )
         line_edit.textChanged.connect(self._update_forecast_status)
+        line_edit.textChanged.connect(
+            lambda _text, target=line_edit: self._update_output_directory_validity(
+                target
+            )
+        )
 
     def _create_output_row(self, position: int) -> tuple[QFrame, QHBoxLayout]:
         row_frame = QFrame(self._output_row_frames[0].parentWidget())
