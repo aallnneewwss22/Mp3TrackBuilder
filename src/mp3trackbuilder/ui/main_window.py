@@ -80,6 +80,10 @@ class MainWindow(QMainWindow):
         self.setWindowTitle(config.window_title)
         self.resize(loaded_window.size())
         self.setCentralWidget(loaded_window.takeCentralWidget())
+        self._clean_button = self.findChild(QPushButton, "pushButton_clean")
+        if self._clean_button is None:
+            raise RuntimeError("The output cleanup button is missing.")
+        self._clean_button.setEnabled(False)
         self.setMenuBar(loaded_window.menuBar())
         self.setStatusBar(loaded_window.statusBar())
         self.statusBar().setStyleSheet(
@@ -195,12 +199,10 @@ class MainWindow(QMainWindow):
         spin_box_out.valueChanged.connect(self._update_forecast_status)
         self._spin_box_fpr.valueChanged.connect(self._update_forecast_status)
 
-        clean_button = self.findChild(QPushButton, "pushButton_clean")
-        if clean_button is None:
-            raise RuntimeError("The output cleanup button is missing.")
-        clean_button.clicked.connect(
+        self._clean_button.clicked.connect(
             lambda checked=False: self._confirm_clean_output_directories()
         )
+        spin_box_out.valueChanged.connect(self._update_clean_button_state)
 
         self._clean_input_button = self.findChild(QPushButton, "pushButton_cleanIN")
         self._clean_output_button = self.findChild(QPushButton, "pushButton_cleanOUT")
@@ -213,6 +215,7 @@ class MainWindow(QMainWindow):
             lambda checked=False: self._clean_missing_output_directories()
         )
         self._update_cleanup_button_states()
+        self._update_clean_button_state()
 
         go_button = self.findChild(QPushButton, "pushButton_GO")
         if go_button is None:
@@ -644,6 +647,7 @@ class MainWindow(QMainWindow):
                 target
             )
         )
+        line_edit.textChanged.connect(self._update_clean_button_state)
 
     def _create_output_row(self, position: int) -> tuple[QFrame, QHBoxLayout]:
         row_frame = QFrame(self._output_rows_layout.parentWidget())
@@ -714,6 +718,27 @@ class MainWindow(QMainWindow):
             # Hide, but do not detach or delete, the Designer template: its
             # layout is reused if the output count becomes positive again.
             self._output_template_frame.hide()
+
+    def _update_clean_button_state(self, *_args) -> None:
+        """Enable the global cleanup button when an output directory has content."""
+        for row_layout in self._output_rows:
+            directory_text = row_layout.itemAt(1).widget().text().strip()
+            if not directory_text:
+                continue
+
+            directory = Path(directory_text).expanduser()
+            if not directory.is_dir():
+                continue
+            try:
+                if next(directory.iterdir(), None) is not None:
+                    self._clean_button.setEnabled(True)
+                    return
+            except OSError:
+                # Keep the action available when content cannot be inspected.
+                self._clean_button.setEnabled(True)
+                return
+
+        self._clean_button.setEnabled(False)
 
     def _clean_missing_output_directories(self) -> None:
         """Keep only existing output directories and rebuild their displayed rows."""
@@ -997,6 +1022,7 @@ class MainWindow(QMainWindow):
             f"Le contenu des {len(output_directories)} répertoires de sortie "
             "a été supprimé.",
         )
+        self._update_clean_button_state()
         self._update_forecast_status()
 
     def _save_settings(self, *_args) -> None:
@@ -1059,6 +1085,7 @@ class MainWindow(QMainWindow):
             )
             return
 
+        self._update_clean_button_state()
         DistributionReportDialog(result, self).exec()
 
     def _refresh_compact_preview(self) -> None:
