@@ -1694,6 +1694,7 @@ def test_global_clean_button_is_enabled_after_distribution(qtbot, monkeypatch, t
 
     source_edit.setText(str(source))
     output_edit.setText(str(output))
+    window.findChild(QSpinBox, "spinBox_FPR").setValue(1)
     assert not clean_button.isEnabled()
 
     monkeypatch.setattr(distribution, "read_mp3_duration", lambda _path: 10.0)
