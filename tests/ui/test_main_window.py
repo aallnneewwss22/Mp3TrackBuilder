@@ -65,10 +65,12 @@ def test_main_window_spin_boxes_have_expected_initial_values_and_ranges(qtbot):
     assert spin_box_in is not None
     assert spin_box_out is not None
 
-    for spin_box in (spin_box_in, spin_box_out):
-        assert spin_box.minimum() == 1
-        assert spin_box.maximum() == 10
-        assert spin_box.value() == 1
+    assert spin_box_in.minimum() == 1
+    assert spin_box_in.maximum() == 10
+    assert spin_box_in.value() == 1
+    assert spin_box_out.minimum() == 0
+    assert spin_box_out.maximum() == 10
+    assert spin_box_out.value() == 1
 
 
 def test_input_row_count_tracks_input_spin_box(qtbot):
@@ -1170,6 +1172,86 @@ def test_missing_directories_restored_from_settings_are_highlighted(
     assert duration_edit.styleSheet()
     assert output_edit.text() == str(missing_output)
     assert output_edit.styleSheet()
+
+    clean_input_button = window.findChild(QPushButton, "pushButton_cleanIN")
+    clean_output_button = window.findChild(QPushButton, "pushButton_cleanOUT")
+    assert clean_input_button is not None
+    assert clean_output_button is not None
+    assert clean_input_button.isEnabled()
+    assert clean_output_button.isEnabled()
+
+
+def test_clean_output_button_keeps_only_existing_directories_and_rebuilds_rows(
+    qtbot, tmp_path
+):
+    valid_one = tmp_path / "valid_one"
+    valid_two = tmp_path / "valid_two"
+    valid_one.mkdir()
+    valid_two.mkdir()
+    missing_one = tmp_path / "missing_one"
+    missing_two = tmp_path / "missing_two"
+
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(OUTPUT_COUNT_KEY, 4)
+    for position, directory in enumerate(
+        (valid_one, missing_one, valid_two, missing_two), start=1
+    ):
+        settings_store.set_value(output_directory_key(position), str(directory))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    clean_button = window.findChild(QPushButton, "pushButton_cleanOUT")
+    assert spin_box_out is not None
+    assert clean_button is not None
+    assert spin_box_out.value() == 4
+    assert clean_button.isEnabled()
+
+    clean_button.click()
+
+    assert spin_box_out.value() == 2
+    assert window.findChild(QLineEdit, "lineEdit_out_1").text() == str(valid_one)
+    assert window.findChild(QLineEdit, "lineEdit_out_2").text() == str(valid_two)
+    assert not clean_button.isEnabled()
+    assert settings_store.value(OUTPUT_COUNT_KEY) == 2
+    assert settings_store.value(output_directory_key(1)) == str(valid_one)
+    assert settings_store.value(output_directory_key(2)) == str(valid_two)
+    qtbot.waitUntil(
+        lambda: window.findChild(QHBoxLayout, "horizontalLayout_out_3") is None
+    )
+
+
+def test_clean_output_button_supports_zero_valid_directories(qtbot, tmp_path):
+    missing_one = tmp_path / "missing_one"
+    missing_two = tmp_path / "missing_two"
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(OUTPUT_COUNT_KEY, 2)
+    settings_store.set_value(output_directory_key(1), str(missing_one))
+    settings_store.set_value(output_directory_key(2), str(missing_two))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    spin_box_out = window.findChild(QSpinBox, "spinBox_out")
+    clean_button = window.findChild(QPushButton, "pushButton_cleanOUT")
+    assert spin_box_out is not None
+    assert clean_button is not None
+    assert clean_button.isEnabled()
+
+    clean_button.click()
+
+    assert spin_box_out.value() == 0
+    assert window._output_rows == []
+    assert settings_store.value(OUTPUT_COUNT_KEY) == 0
+    assert not clean_button.isEnabled()
+
+    spin_box_out.setValue(1)
+    restored_line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    assert restored_line_edit is not None
+    assert restored_line_edit.text() == ""
 
 
 def test_distribution_report_lists_all_warning_reasons(qtbot, tmp_path):
