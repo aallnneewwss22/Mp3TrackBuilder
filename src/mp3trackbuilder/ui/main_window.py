@@ -109,8 +109,11 @@ class MainWindow(QMainWindow):
         ):
             raise RuntimeError("The input rows UI is incomplete.")
 
+        spin_box_in.setMinimum(0)
         self._restore_spin_box(spin_box_in, INPUT_COUNT_KEY)
         first_input_layout.setObjectName("verticalLayout_in_1")
+        self._input_template_frame = first_input_frame
+        self._input_template_layout = first_input_layout
         self._input_rows: list[QVBoxLayout] = [first_input_layout]
         self._input_row_frames: list[QFrame] = [first_input_frame]
         self._configure_input_row(first_input_layout, 1)
@@ -203,6 +206,9 @@ class MainWindow(QMainWindow):
         self._clean_output_button = self.findChild(QPushButton, "pushButton_cleanOUT")
         if self._clean_input_button is None or self._clean_output_button is None:
             raise RuntimeError("The input/output cleanup buttons are missing.")
+        self._clean_input_button.clicked.connect(
+            lambda checked=False: self._clean_missing_input_directories()
+        )
         self._clean_output_button.clicked.connect(
             lambda checked=False: self._clean_missing_output_directories()
         )
@@ -426,11 +432,11 @@ class MainWindow(QMainWindow):
         line_edit.textChanged.connect(self._update_forecast_status)
 
     def _create_input_row(self, position: int) -> tuple[QFrame, QVBoxLayout]:
-        row_frame = QFrame(self._input_row_frames[0].parentWidget())
+        row_frame = QFrame(self._input_rows_layout.parentWidget())
         row_frame.setObjectName(f"frame_input_row_{position}")
         row_frame.setFrameShape(QFrame.Shape.StyledPanel)
         row_frame.setFrameShadow(QFrame.Shadow.Raised)
-        template_frame_layout = self._input_row_frames[0].layout()
+        template_frame_layout = self._input_template_frame.layout()
         if template_frame_layout is not None:
             margins = template_frame_layout.contentsMargins()
             row_frame.setContentsMargins(
@@ -448,7 +454,7 @@ class MainWindow(QMainWindow):
         path_layout.addWidget(line_edit, 1)
         path_layout.addWidget(select_button)
 
-        template_row = self._input_rows[0]
+        template_row = self._input_template_layout
         template_path_layout = template_row.itemAt(0).layout()
         template_details_layout = template_row.itemAt(1).layout()
         if template_path_layout is None or template_details_layout is None:
@@ -547,6 +553,12 @@ class MainWindow(QMainWindow):
         )
 
     def _sync_input_rows(self, requested_count: int) -> None:
+        if requested_count > 0 and not self._input_rows:
+            # Keep the Designer template parented so its child layouts remain valid.
+            self._input_template_frame.show()
+            self._input_rows.append(self._input_template_layout)
+            self._input_row_frames.append(self._input_template_frame)
+
         while len(self._input_rows) < requested_count:
             position = len(self._input_rows) + 1
             row_frame, row_layout = self._create_input_row(position)
@@ -557,13 +569,45 @@ class MainWindow(QMainWindow):
             self._input_row_frames.append(row_frame)
             self._input_rows.append(row_layout)
 
-        while len(self._input_rows) > requested_count:
+        while len(self._input_rows) > max(requested_count, 1):
             self._input_rows.pop()
             row_frame = self._input_row_frames.pop()
             frame_index = self._input_rows_layout.indexOf(row_frame)
             self._input_rows_layout.takeAt(frame_index)
             row_frame.setParent(None)
             row_frame.deleteLater()
+
+        if requested_count == 0 and self._input_rows:
+            self._input_rows.pop()
+            self._input_row_frames.pop()
+            # Hide, but retain, the Designer template for a later positive count.
+            self._input_template_frame.hide()
+
+    def _clean_missing_input_directories(self) -> None:
+        """Keep only existing input directories and rebuild their displayed rows."""
+        existing_paths = [
+            self._input_line_edit(row_layout).text().strip()
+            for row_layout in self._input_rows
+            if self._input_line_edit(row_layout).text().strip()
+            and Path(self._input_line_edit(row_layout).text()).expanduser().is_dir()
+        ]
+
+        self._restoring_settings = True
+        try:
+            spin_box_in = self.findChild(QSpinBox, "spinBox_in")
+            if spin_box_in is None:
+                raise RuntimeError("The input count spin box is missing.")
+            spin_box_in.setValue(len(existing_paths))
+            if not existing_paths:
+                self._input_line_edit(self._input_template_layout).clear()
+            for row_layout, directory in zip(self._input_rows, existing_paths):
+                self._input_line_edit(row_layout).setText(directory)
+        finally:
+            self._restoring_settings = False
+
+        self._save_settings()
+        self._clean_input_button.setEnabled(False)
+        self._update_forecast_status()
 
     def _update_cleanup_button_states(self) -> None:
         """Enable cleanup controls when restored paths contain missing directories."""
