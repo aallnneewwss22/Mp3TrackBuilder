@@ -198,6 +198,7 @@ class MainWindow(QMainWindow):
         self._clean_button = self.findChild(QPushButton, "pushButton_clean")
         if self._clean_button is None:
             raise RuntimeError("The output cleanup button is missing.")
+        self._clean_button.setEnabled(False)
         self._clean_button.clicked.connect(
             lambda checked=False: self._confirm_clean_output_directories()
         )
@@ -214,6 +215,7 @@ class MainWindow(QMainWindow):
             lambda checked=False: self._clean_missing_output_directories()
         )
         self._update_cleanup_button_states()
+        self._update_clean_button_state()
 
         go_button = self.findChild(QPushButton, "pushButton_GO")
         if go_button is None:
