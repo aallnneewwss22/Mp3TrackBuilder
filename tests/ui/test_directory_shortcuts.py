@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QLineEdit
 
 from mp3trackbuilder import directory_shortcuts
 from mp3trackbuilder.ui import main_window
+from mp3trackbuilder.distribution import preview_mp3_distribution
 from mp3trackbuilder.ui.main_window import MainWindow
 
 
@@ -117,3 +118,52 @@ def test_restored_existing_input_and_output_paths_create_shortcuts(
     qtbot.addWidget(window)
 
     assert created == [input_directory, output_directory]
+
+
+def test_output_shortcut_is_ignored_by_distribution_validation(tmp_path):
+    source = tmp_path / "source"
+    output = tmp_path / "Album001"
+    source.mkdir()
+    output.mkdir()
+    (output / "Album001.lnk").symlink_to(".")
+
+    result = preview_mp3_distribution([source], [output], 1)
+
+    assert result.copied_total == 0
+
+
+def test_output_shortcut_is_ignored_by_cleanup_and_preserved(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    output = tmp_path / "Album001"
+    output.mkdir()
+    shortcut = output / "Album001.lnk"
+    shortcut.symlink_to(".")
+    window = MainWindow()
+    qtbot.addWidget(window)
+    line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    clean_button = window.findChild(QPushButton, "pushButton_clean")
+    assert line_edit is not None
+    assert clean_button is not None
+    line_edit.setText(str(output))
+    window._update_clean_button_state()
+    assert not clean_button.isEnabled()
+
+    content_file = output / "track.mp3"
+    content_file.write_text("audio", encoding="utf-8")
+    window._update_clean_button_state()
+    assert clean_button.isEnabled()
+    monkeypatch.setattr(
+        main_window.QMessageBox,
+        "question",
+        lambda *args: main_window.QMessageBox.StandardButton.Yes,
+    )
+    monkeypatch.setattr(main_window.QMessageBox, "information", lambda *args: None)
+
+    clean_button.click()
+
+    assert shortcut.is_symlink()
+    assert shortcut.resolve() == output.resolve()
+    assert not content_file.exists()
