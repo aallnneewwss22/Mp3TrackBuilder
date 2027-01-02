@@ -1,9 +1,10 @@
 from pathlib import Path
 
+from PySide6.QtWidgets import QLineEdit
+
 from mp3trackbuilder import directory_shortcuts
 from mp3trackbuilder.ui import main_window
 from mp3trackbuilder.ui.main_window import MainWindow
-from PySide6.QtWidgets import QLineEdit
 
 
 def test_linux_shortcut_is_relative_and_not_duplicated(tmp_path, monkeypatch):
