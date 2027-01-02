@@ -162,12 +162,16 @@ class MainWindow(QMainWindow):
             QPushButton, "pushButtonSelRef"
         )
         self._create_folders_button = self.findChild(QPushButton, "pushButton_create")
+        self._create_select_folders_button = self.findChild(
+            QPushButton, "pushButton_createselect"
+        )
         if (
             self._folder_name_edit is None
             or self._folder_target_edit is None
             or self._folder_count_spin_box is None
             or self._select_reference_button is None
             or self._create_folders_button is None
+            or self._create_select_folders_button is None
         ):
             raise RuntimeError("The output-folder creation controls are incomplete.")
 
@@ -179,6 +183,9 @@ class MainWindow(QMainWindow):
         self._folder_name_edit.textChanged.connect(self._update_folder_name_validity)
         self._select_reference_button.clicked.connect(self._select_reference_directory)
         self._create_folders_button.clicked.connect(self._create_output_folders)
+        self._create_select_folders_button.clicked.connect(
+            self._create_and_select_output_folders
+        )
         self._update_folder_name_validity()
 
         self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
@@ -819,9 +826,9 @@ class MainWindow(QMainWindow):
             if name_is_invalid
             else ""
         )
-        self._create_folders_button.setEnabled(
-            name_is_valid and self._reference_directory is not None
-        )
+        can_create_folders = name_is_valid and self._reference_directory is not None
+        self._create_folders_button.setEnabled(can_create_folders)
+        self._create_select_folders_button.setEnabled(can_create_folders)
 
     def _select_reference_directory(self, *_args) -> None:
         initial_directory = (
@@ -841,7 +848,7 @@ class MainWindow(QMainWindow):
         self._folder_target_edit.setText(str(self._reference_directory))
         self._update_folder_name_validity()
 
-    def _create_output_folders(self, *_args) -> None:
+    def _create_output_folders(self, *_args) -> list[Path] | None:
         if (
             self._reference_directory is None
             or not self._reference_directory.is_dir()
@@ -851,7 +858,7 @@ class MainWindow(QMainWindow):
                 "Création impossible",
                 "Veuillez d'abord sélectionner un répertoire de référence valide.",
             )
-            return
+            return None
 
         folder_name = self._folder_name_edit.text()
         if not self._is_valid_directory_name(folder_name):
@@ -861,7 +868,7 @@ class MainWindow(QMainWindow):
                 "Veuillez saisir un nom de répertoire valide.",
             )
             self._update_folder_name_validity()
-            return
+            return None
 
         folder_count = self._folder_count_spin_box.value()
         directories = [
@@ -877,7 +884,7 @@ class MainWindow(QMainWindow):
                 "Aucun répertoire n'a été créé, car les noms suivants existent "
                 f"déjà :\n{collision_list}",
             )
-            return
+            return None
 
         created_directories = []
         try:
@@ -902,7 +909,7 @@ class MainWindow(QMainWindow):
                 "Création incomplète",
                 "La création a été interrompue. " + details,
             )
-            return
+            return None
 
         QMessageBox.information(
             self,
@@ -910,6 +917,22 @@ class MainWindow(QMainWindow):
             f"{len(created_directories)} répertoire(s) créé(s) dans "
             f"« {self._reference_directory} ».",
         )
+
+        return created_directories
+
+    def _create_and_select_output_folders(self, *_args) -> None:
+        """Create numbered folders, then replace output rows with those folders."""
+        created_directories = self._create_output_folders()
+        if created_directories is None:
+            return
+
+        spin_box_out = self.findChild(QSpinBox, "spinBox_out")
+        if spin_box_out is None:
+            raise RuntimeError("The output directory count spin box is missing.")
+
+        spin_box_out.setValue(len(created_directories))
+        for row_layout, directory in zip(self._output_rows, created_directories):
+            row_layout.itemAt(1).widget().setText(str(directory))
 
     def _select_directory(self, target_line_edit: QLineEdit) -> None:
         selected_directory = QFileDialog.getExistingDirectory(

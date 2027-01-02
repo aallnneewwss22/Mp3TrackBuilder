@@ -1472,18 +1472,22 @@ def test_reference_directory_button_selects_directory_and_enables_creation(
     name_edit = window.findChild(QLineEdit, "lineEdit")
     select_button = window.findChild(QPushButton, "pushButtonSelRef")
     create_button = window.findChild(QPushButton, "pushButton_create")
+    create_select_button = window.findChild(QPushButton, "pushButton_createselect")
     target_edit = window.findChild(QLineEdit, "lineEdit_foldertarget")
     assert name_edit is not None
     assert select_button is not None
     assert create_button is not None
+    assert create_select_button is not None
     assert target_edit is not None
 
     assert name_edit.text() == ""
     assert name_edit.styleSheet() == ""
     assert not create_button.isEnabled()
+    assert not create_select_button.isEnabled()
 
     name_edit.setText("Album")
     assert not create_button.isEnabled()
+    assert not create_select_button.isEnabled()
 
     window.statusBar().showMessage("Message à conserver")
     monkeypatch.setattr(
@@ -1498,6 +1502,7 @@ def test_reference_directory_button_selects_directory_and_enables_creation(
     assert target_edit.text() == str(reference_directory.resolve())
     assert window.statusBar().currentMessage() == "Message à conserver"
     assert create_button.isEnabled()
+    assert create_select_button.isEnabled()
 
 
 def test_folder_name_validation_rejects_invalid_windows_names(qtbot):
@@ -1506,17 +1511,25 @@ def test_folder_name_validation_rejects_invalid_windows_names(qtbot):
 
     name_edit = window.findChild(QLineEdit, "lineEdit")
     create_button = window.findChild(QPushButton, "pushButton_create")
+    create_select_button = window.findChild(QPushButton, "pushButton_createselect")
     assert name_edit is not None
     assert create_button is not None
+    assert create_select_button is not None
+
+    # Both actions share the same initial state and every subsequent transition.
+    assert create_button.isEnabled() == create_select_button.isEnabled()
 
     invalid_names = ("", ".", "..", "bad/name", "bad\\\\name", "bad?", "CON", "name.")
     for invalid_name in invalid_names:
         name_edit.setText(invalid_name)
         assert not name_edit.property("valid")
         assert not create_button.isEnabled()
+        assert not create_select_button.isEnabled()
 
     name_edit.setText("Album_")
     assert name_edit.property("valid")
+    assert not create_button.isEnabled()
+    assert not create_select_button.isEnabled()
 
 
 def test_create_button_creates_numbered_output_folders(
@@ -1706,3 +1719,96 @@ def test_global_clean_button_is_enabled_after_distribution(qtbot, monkeypatch, t
 
     assert (output / "001 - track.mp3").is_file()
     assert clean_button.isEnabled()
+
+def test_create_and_select_button_rebuilds_output_rows_with_created_folders(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    reference_directory = tmp_path / "reference"
+    reference_directory.mkdir()
+    previous_outputs = [tmp_path / "old-one", tmp_path / "old-two"]
+    for directory in previous_outputs:
+        directory.mkdir()
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window._reference_directory = reference_directory
+
+    name_edit = window.findChild(QLineEdit, "lineEdit")
+    folder_count = window.findChild(QSpinBox, "spinBox_FOLD")
+    output_count = window.findChild(QSpinBox, "spinBox_out")
+    create_select_button = window.findChild(QPushButton, "pushButton_createselect")
+    assert name_edit is not None
+    assert folder_count is not None
+    assert output_count is not None
+    assert create_select_button is not None
+
+    output_count.setValue(len(previous_outputs))
+    for position, directory in enumerate(previous_outputs, start=1):
+        output_edit = window.findChild(QLineEdit, f"lineEdit_out_{position}")
+        assert output_edit is not None
+        output_edit.setText(str(directory))
+
+    name_edit.setText("Album")
+    folder_count.setValue(3)
+    window._update_folder_name_validity()
+    monkeypatch.setattr(main_window.QMessageBox, "information", lambda *args: None)
+
+    create_select_button.click()
+
+    created_directories = [
+        reference_directory / f"Album{number:03d}" for number in range(1, 4)
+    ]
+    assert all(directory.is_dir() for directory in created_directories)
+    assert output_count.value() == 3
+    assert len(window._output_rows) == 3
+    assert [
+        window.findChild(QLineEdit, f"lineEdit_out_{position}").text()
+        for position in range(1, 4)
+    ] == [str(directory) for directory in created_directories]
+
+
+def test_create_and_select_button_keeps_output_rows_when_creation_fails(
+    qtbot, monkeypatch, tmp_path
+):
+    from mp3trackbuilder.ui import main_window
+
+    reference_directory = tmp_path / "reference"
+    reference_directory.mkdir()
+    (reference_directory / "Album002").mkdir()
+    previous_output = tmp_path / "previous-output"
+    previous_output.mkdir()
+
+    window = MainWindow()
+    qtbot.addWidget(window)
+    window._reference_directory = reference_directory
+
+    name_edit = window.findChild(QLineEdit, "lineEdit")
+    folder_count = window.findChild(QSpinBox, "spinBox_FOLD")
+    output_count = window.findChild(QSpinBox, "spinBox_out")
+    create_select_button = window.findChild(QPushButton, "pushButton_createselect")
+    assert name_edit is not None
+    assert folder_count is not None
+    assert output_count is not None
+    assert create_select_button is not None
+
+    output_count.setValue(1)
+    output_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    assert output_edit is not None
+    output_edit.setText(str(previous_output))
+    name_edit.setText("Album")
+    folder_count.setValue(3)
+    warnings = []
+    monkeypatch.setattr(
+        main_window.QMessageBox, "warning", lambda *args: warnings.append(args[2])
+    )
+
+    create_select_button.click()
+
+    assert len(warnings) == 1
+    assert output_count.value() == 1
+    assert len(window._output_rows) == 1
+    assert output_edit.text() == str(previous_output)
+    assert not (reference_directory / "Album001").exists()
+
