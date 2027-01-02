@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from mp3trackbuilder.config import APP_CONFIG
+from mp3trackbuilder.directory_shortcuts import ensure_directory_shortcut
 from mp3trackbuilder.core.configuration import ApplicationConfig
 from mp3trackbuilder.core.settings import SettingsStore
 from mp3trackbuilder.distribution import (
@@ -412,6 +413,13 @@ class MainWindow(QMainWindow):
             else ""
         )
 
+    @staticmethod
+    def _ensure_directory_shortcut_from_text(directory_text: str) -> None:
+        """Create the platform-appropriate shortcut once a path is a directory."""
+        directory_text = directory_text.strip()
+        if directory_text:
+            ensure_directory_shortcut(Path(directory_text).expanduser())
+
     def _update_output_directory_validity(self, line_edit: QLineEdit) -> None:
         directory_text = line_edit.text().strip()
         directory = Path(directory_text).expanduser() if directory_text else None
@@ -453,6 +461,7 @@ class MainWindow(QMainWindow):
         line_edit.textChanged.connect(
             lambda _text, target=row_layout: self._update_input_indicators(target)
         )
+        line_edit.textChanged.connect(self._ensure_directory_shortcut_from_text)
         line_edit.textChanged.connect(self._update_forecast_status)
 
     def _create_input_row(self, position: int) -> tuple[QFrame, QVBoxLayout]:
@@ -663,6 +672,7 @@ class MainWindow(QMainWindow):
             lambda checked=False, target=line_edit: self._select_directory(target)
         )
         line_edit.textChanged.connect(self._update_forecast_status)
+        line_edit.textChanged.connect(self._ensure_directory_shortcut_from_text)
         line_edit.textChanged.connect(
             lambda _text, target=line_edit: self._update_output_directory_validity(
                 target
