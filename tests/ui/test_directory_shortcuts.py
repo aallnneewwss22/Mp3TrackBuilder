@@ -5,8 +5,8 @@ from pathlib import Path
 from PySide6.QtWidgets import QLineEdit, QPushButton
 
 from mp3trackbuilder import directory_shortcuts
-from mp3trackbuilder.ui import main_window
 from mp3trackbuilder.distribution import preview_mp3_distribution
+from mp3trackbuilder.ui import main_window
 from mp3trackbuilder.ui.main_window import MainWindow
 
 
@@ -52,7 +52,7 @@ def test_windows_shortcut_uses_native_shell_link_without_overwriting(
     def fake_run(command, **kwargs):
         calls.append((command, kwargs))
         encoded_path = re.search(
-            r"FromBase64String\\('([^']+)'\\)", command[-1]
+            r"FromBase64String\('([^']+)'\)", command[-1]
         ).group(1)
         shortcut_path = Path(base64.b64decode(encoded_path).decode("utf-8"))
         shortcut_path.touch()
