@@ -1472,18 +1472,22 @@ def test_reference_directory_button_selects_directory_and_enables_creation(
     name_edit = window.findChild(QLineEdit, "lineEdit")
     select_button = window.findChild(QPushButton, "pushButtonSelRef")
     create_button = window.findChild(QPushButton, "pushButton_create")
+    create_select_button = window.findChild(QPushButton, "pushButton_createselect")
     target_edit = window.findChild(QLineEdit, "lineEdit_foldertarget")
     assert name_edit is not None
     assert select_button is not None
     assert create_button is not None
+    assert create_select_button is not None
     assert target_edit is not None
 
     assert name_edit.text() == ""
     assert name_edit.styleSheet() == ""
     assert not create_button.isEnabled()
+    assert not create_select_button.isEnabled()
 
     name_edit.setText("Album")
     assert not create_button.isEnabled()
+    assert not create_select_button.isEnabled()
 
     window.statusBar().showMessage("Message à conserver")
     monkeypatch.setattr(
@@ -1498,6 +1502,7 @@ def test_reference_directory_button_selects_directory_and_enables_creation(
     assert target_edit.text() == str(reference_directory.resolve())
     assert window.statusBar().currentMessage() == "Message à conserver"
     assert create_button.isEnabled()
+    assert create_select_button.isEnabled()
 
 
 def test_folder_name_validation_rejects_invalid_windows_names(qtbot):
