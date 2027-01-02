@@ -191,6 +191,7 @@ class MainWindow(QMainWindow):
         self._restore_spin_box(self._spin_box_fpr, FILES_PER_OUTPUT_DIRECTORY_KEY)
         self._restore_directory_paths(self._input_rows, input_directory_key)
         self._restore_directory_paths(self._output_rows, output_directory_key)
+        self._initialize_reference_directory_from_outputs()
         self._restoring_settings = False
 
         for row_layout in self._input_rows:
@@ -322,6 +323,19 @@ class MainWindow(QMainWindow):
             spin_box.minimum(), min(spin_box.maximum(), restored_value)
         )
         spin_box.setValue(restored_value)
+
+    def _initialize_reference_directory_from_outputs(self) -> None:
+        """Restore the common parent of the configured output directories."""
+        for row_layout in self._output_rows:
+            directory_text = row_layout.itemAt(1).widget().text().strip()
+            if not directory_text:
+                continue
+
+            output_directory = Path(directory_text).expanduser()
+            self._reference_directory = output_directory.parent
+            self._folder_target_edit.setText(str(self._reference_directory))
+            self._update_folder_name_validity()
+            return
 
     def _restore_directory_paths(
         self,
