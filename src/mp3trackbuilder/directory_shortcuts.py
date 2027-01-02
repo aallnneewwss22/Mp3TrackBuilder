@@ -64,3 +64,16 @@ def _create_windows_shortcut(shortcut_path: Path, target_path: Path) -> None:
         capture_output=True,
         text=True,
     )
+
+
+def is_directory_shortcut(path: Path) -> bool:
+    """Return whether a child path is this directory's own shortcut."""
+    path = Path(path)
+    if path.name != f"{path.parent.name}.lnk":
+        return False
+    if sys.platform == "win32":
+        return path.is_file()
+    try:
+        return path.is_symlink() and path.readlink() == Path(".")
+    except OSError:
+        return False
