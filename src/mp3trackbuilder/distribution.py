@@ -7,6 +7,7 @@ import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from mp3trackbuilder.directory_shortcuts import is_directory_shortcut
 from mp3trackbuilder.mp3_analysis import collect_mp3_files, read_mp3_duration
 
 
@@ -77,9 +78,10 @@ def _validate_directories(
             raise DistributionError(
                 f"Le répertoire de destination n'existe pas : {directory}"
             )
-        try:
-            next(directory.iterdir())
-        except StopIteration:
+        has_content = any(
+            not is_directory_shortcut(child) for child in directory.iterdir()
+        )
+        if not has_content:
             continue
         raise DistributionError(
             "Le répertoire de destination n'est pas vide : "
