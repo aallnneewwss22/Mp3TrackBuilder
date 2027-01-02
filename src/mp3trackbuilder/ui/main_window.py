@@ -23,9 +23,12 @@ from PySide6.QtWidgets import (
 )
 
 from mp3trackbuilder.config import APP_CONFIG
-from mp3trackbuilder.directory_shortcuts import ensure_directory_shortcut
 from mp3trackbuilder.core.configuration import ApplicationConfig
 from mp3trackbuilder.core.settings import SettingsStore
+from mp3trackbuilder.directory_shortcuts import (
+    ensure_directory_shortcut,
+    is_directory_shortcut,
+)
 from mp3trackbuilder.distribution import (
     DistributionError,
     distribute_mp3_files,
@@ -761,7 +764,9 @@ class MainWindow(QMainWindow):
             if not directory.is_dir():
                 continue
             try:
-                if next(directory.iterdir(), None) is not None:
+                if any(
+                    not is_directory_shortcut(child) for child in directory.iterdir()
+                ):
                     self._clean_button.setEnabled(True)
                     return
             except OSError:
@@ -1000,7 +1005,9 @@ class MainWindow(QMainWindow):
             if not directory.is_dir():
                 continue
             try:
-                if next(directory.iterdir(), None) is not None:
+                if any(
+                    not is_directory_shortcut(child) for child in directory.iterdir()
+                ):
                     non_empty_directories.append(directory)
             except OSError as error:
                 QMessageBox.warning(
@@ -1048,6 +1055,8 @@ class MainWindow(QMainWindow):
         for directory in output_directories:
             try:
                 for child in directory.iterdir():
+                    if is_directory_shortcut(child):
+                        continue
                     if child.is_symlink() or not child.is_dir():
                         child.unlink()
                     else:
