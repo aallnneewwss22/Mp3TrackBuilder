@@ -1812,3 +1812,45 @@ def test_create_and_select_button_keeps_output_rows_when_creation_fails(
     assert output_edit.text() == str(previous_output)
     assert not (reference_directory / "Album001").exists()
 
+
+def test_startup_restores_reference_directory_from_first_output_directory(
+    qtbot, tmp_path
+):
+    reference_directory = tmp_path / "restored_reference"
+    output_directory = reference_directory / "Album001"
+    output_directory.mkdir(parents=True)
+    another_output = tmp_path / "other_parent" / "Album002"
+    another_output.mkdir(parents=True)
+
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(OUTPUT_COUNT_KEY, 3)
+    settings_store.set_value(output_directory_key(1), "")
+    settings_store.set_value(output_directory_key(2), str(output_directory))
+    settings_store.set_value(output_directory_key(3), str(another_output))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    target_edit = window.findChild(QLineEdit, "lineEdit_foldertarget")
+    name_edit = window.findChild(QLineEdit, "lineEdit")
+    create_button = window.findChild(QPushButton, "pushButton_create")
+    assert target_edit is not None
+    assert name_edit is not None
+    assert create_button is not None
+
+    assert window._reference_directory == reference_directory
+    assert target_edit.text() == str(reference_directory)
+    name_edit.setText("Album")
+    assert create_button.isEnabled()
+
+
+def test_startup_keeps_reference_directory_empty_without_output_paths(qtbot):
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    target_edit = window.findChild(QLineEdit, "lineEdit_foldertarget")
+    assert target_edit is not None
+    assert window._reference_directory is None
+    assert target_edit.text() == ""
+
