@@ -78,12 +78,9 @@ def _validate_directories(
             raise DistributionError(
                 f"Le répertoire de destination n'existe pas : {directory}"
             )
-        try:
-            has_content = any(
-                not is_directory_shortcut(child) for child in directory.iterdir()
-            )
-        except OSError:
-            raise
+        has_content = any(
+            not is_directory_shortcut(child) for child in directory.iterdir()
+        )
         if not has_content:
             continue
         raise DistributionError(
