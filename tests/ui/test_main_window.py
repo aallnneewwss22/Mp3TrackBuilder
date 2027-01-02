@@ -1506,17 +1506,25 @@ def test_folder_name_validation_rejects_invalid_windows_names(qtbot):
 
     name_edit = window.findChild(QLineEdit, "lineEdit")
     create_button = window.findChild(QPushButton, "pushButton_create")
+    create_select_button = window.findChild(QPushButton, "pushButton_createselect")
     assert name_edit is not None
     assert create_button is not None
+    assert create_select_button is not None
+
+    # Both actions share the same initial state and every subsequent transition.
+    assert create_button.isEnabled() == create_select_button.isEnabled()
 
     invalid_names = ("", ".", "..", "bad/name", "bad\\\\name", "bad?", "CON", "name.")
     for invalid_name in invalid_names:
         name_edit.setText(invalid_name)
         assert not name_edit.property("valid")
         assert not create_button.isEnabled()
+        assert not create_select_button.isEnabled()
 
     name_edit.setText("Album_")
     assert name_edit.property("valid")
+    assert not create_button.isEnabled()
+    assert not create_select_button.isEnabled()
 
 
 def test_create_button_creates_numbered_output_folders(
