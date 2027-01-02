@@ -1,0 +1,118 @@
+from pathlib import Path
+
+from mp3trackbuilder import directory_shortcuts
+from mp3trackbuilder.ui import main_window
+from mp3trackbuilder.ui.main_window import MainWindow
+from PySide6.QtWidgets import QLineEdit
+
+
+def test_linux_shortcut_is_relative_and_not_duplicated(tmp_path, monkeypatch):
+    directory = tmp_path / "Album001"
+    directory.mkdir()
+    monkeypatch.setattr(directory_shortcuts.sys, "platform", "linux")
+
+    assert directory_shortcuts.ensure_directory_shortcut(directory)
+    shortcut = directory / "Album001.lnk"
+    assert shortcut.is_symlink()
+    assert Path(shortcut.readlink()) == Path(".")
+    assert shortcut.resolve() == directory.resolve()
+    assert not directory_shortcuts.ensure_directory_shortcut(directory)
+    assert shortcut.is_symlink()
+
+
+def test_existing_linux_shortcut_is_never_overwritten(tmp_path, monkeypatch):
+    directory = tmp_path / "Album001"
+    directory.mkdir()
+    shortcut = directory / "Album001.lnk"
+    shortcut.write_text("keep", encoding="utf-8")
+    monkeypatch.setattr(directory_shortcuts.sys, "platform", "linux")
+
+    assert not directory_shortcuts.ensure_directory_shortcut(directory)
+    assert shortcut.read_text(encoding="utf-8") == "keep"
+
+
+def test_shortcut_is_not_created_for_missing_directory(tmp_path, monkeypatch):
+    monkeypatch.setattr(directory_shortcuts.sys, "platform", "linux")
+
+    assert not directory_shortcuts.ensure_directory_shortcut(tmp_path / "missing")
+
+
+def test_windows_shortcut_uses_native_shell_link_without_overwriting(
+    tmp_path, monkeypatch
+):
+    directory = tmp_path / "Album001"
+    directory.mkdir()
+    calls = []
+    monkeypatch.setattr(directory_shortcuts.sys, "platform", "win32")
+    monkeypatch.setattr(
+        directory_shortcuts.subprocess,
+        "run",
+        lambda command, **kwargs: calls.append((command, kwargs)),
+    )
+
+    assert directory_shortcuts.ensure_directory_shortcut(directory)
+    assert len(calls) == 1
+    command, options = calls[0]
+    assert command[0] == "powershell.exe"
+    assert "WScript.Shell" in command[-1]
+    assert options["check"] is True
+    assert not directory_shortcuts.ensure_directory_shortcut(directory)
+    assert len(calls) == 1
+
+
+def test_input_and_output_path_changes_create_shortcuts(qtbot, tmp_path, monkeypatch):
+    created = []
+    monkeypatch.setattr(
+        main_window,
+        "ensure_directory_shortcut",
+        lambda directory: created.append(Path(directory)),
+    )
+    window = MainWindow()
+    qtbot.addWidget(window)
+
+    input_directory = tmp_path / "source"
+    output_directory = tmp_path / "destination"
+    input_directory.mkdir()
+    output_directory.mkdir()
+    input_edit = window.findChild(QLineEdit, "lineEdit_in_1")
+    output_edit = window.findChild(QLineEdit, "lineEdit_out_1")
+    assert input_edit is not None
+    assert output_edit is not None
+
+    input_edit.setText(str(input_directory))
+    output_edit.setText(str(output_directory))
+
+    assert created == [input_directory, output_directory]
+
+
+def test_restored_existing_input_and_output_paths_create_shortcuts(
+    qtbot, tmp_path, monkeypatch
+):
+    created = []
+    monkeypatch.setattr(
+        main_window,
+        "ensure_directory_shortcut",
+        lambda directory: created.append(Path(directory)),
+    )
+    from PySide6.QtCore import QSettings
+
+    from mp3trackbuilder.config import APP_CONFIG
+    from mp3trackbuilder.core.settings import SettingsStore
+    from mp3trackbuilder.settings_keys import (
+        input_directory_key,
+        output_directory_key,
+    )
+
+    input_directory = tmp_path / "saved_source"
+    output_directory = tmp_path / "saved_destination"
+    input_directory.mkdir()
+    output_directory.mkdir()
+    backend = QSettings(str(tmp_path / "settings.ini"), QSettings.Format.IniFormat)
+    settings_store = SettingsStore(APP_CONFIG, backend)
+    settings_store.set_value(input_directory_key(1), str(input_directory))
+    settings_store.set_value(output_directory_key(1), str(output_directory))
+
+    window = MainWindow(settings_store=settings_store)
+    qtbot.addWidget(window)
+
+    assert created == [input_directory, output_directory]
