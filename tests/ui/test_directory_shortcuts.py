@@ -53,6 +53,21 @@ def test_windows_shortcut_uses_native_shell_link_without_overwriting(
     calls = []
     monkeypatch.setattr(directory_shortcuts.sys, "platform", "win32")
 
+    class FakeStartupInfo:
+        dwFlags = 0
+        wShowWindow = None
+
+    monkeypatch.setattr(
+        directory_shortcuts.subprocess, "STARTUPINFO", FakeStartupInfo, raising=False
+    )
+    monkeypatch.setattr(
+        directory_shortcuts.subprocess, "STARTF_USESHOWWINDOW", 1, raising=False
+    )
+    monkeypatch.setattr(directory_shortcuts.subprocess, "SW_HIDE", 0, raising=False)
+    monkeypatch.setattr(
+        directory_shortcuts.subprocess, "CREATE_NO_WINDOW", 0x08000000, raising=False
+    )
+
     def fake_run(command, **kwargs):
         calls.append((command, kwargs))
         encoded_path = re.search(
@@ -69,6 +84,9 @@ def test_windows_shortcut_uses_native_shell_link_without_overwriting(
     assert command[0] == "powershell.exe"
     assert "WScript.Shell" in command[-1]
     assert options["check"] is True
+    assert options["creationflags"] == 0x08000000
+    assert options["startupinfo"].dwFlags & 1
+    assert options["startupinfo"].wShowWindow == 0
     assert directory_shortcuts.is_directory_shortcut(directory / "Album001.lnk")
     assert not directory_shortcuts.ensure_directory_shortcut(directory)
     assert len(calls) == 1
