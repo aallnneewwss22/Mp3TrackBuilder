@@ -58,11 +58,16 @@ def _create_windows_shortcut(shortcut_path: Path, target_path: Path) -> None:
         "$shortcut.TargetPath = $targetPath; "
         "$shortcut.Save()"
     )
+    startupinfo = subprocess.STARTUPINFO()
+    startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startupinfo.wShowWindow = subprocess.SW_HIDE
     subprocess.run(
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
         check=True,
         capture_output=True,
         text=True,
+        creationflags=subprocess.CREATE_NO_WINDOW,
+        startupinfo=startupinfo,
     )
 
 
