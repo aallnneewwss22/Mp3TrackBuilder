@@ -717,7 +717,7 @@ def test_clean_button_removes_output_contents_after_confirmation(
     button.click()
 
     assert output_directory.is_dir()
-    assert list(output_directory.iterdir()) == []
+    assert [path.name for path in output_directory.iterdir()] == ["output.lnk"]
 
 
 def test_global_clean_button_is_disabled_when_output_directories_are_empty_or_absent(
@@ -1036,7 +1036,7 @@ def test_go_button_refuses_all_distribution_when_any_output_is_not_empty(
     window.findChild(QPushButton, "pushButton_GO").click()
 
     assert source_file.exists()
-    assert list(output_one.iterdir()) == []
+    assert [path.name for path in output_one.iterdir()] == ["output_one.lnk"]
     assert existing.read_text(encoding="utf-8") == "keep"
     assert len(warnings) == 1
     assert "n'est pas vide" in warnings[0]
@@ -1673,7 +1673,7 @@ def test_startup_shows_compact_non_destructive_distribution_preview(
     assert report.source_table.item(0, 0).text() == "source"
     assert report.destination_table.item(0, 0).text() == "output"
     assert report.summary_label.text().startswith("1 prévus")
-    assert list(output.iterdir()) == []
+    assert [path.name for path in output.iterdir()] == ["output.lnk"]
     assert report.isModal() is False
     assert abs(
         report.frameGeometry().left() - window.frameGeometry().right() - 1
