@@ -826,9 +826,9 @@ class MainWindow(QMainWindow):
             if name_is_invalid
             else ""
         )
-        self._create_folders_button.setEnabled(
-            name_is_valid and self._reference_directory is not None
-        )
+        can_create_folders = name_is_valid and self._reference_directory is not None
+        self._create_folders_button.setEnabled(can_create_folders)
+        self._create_select_folders_button.setEnabled(can_create_folders)
 
     def _select_reference_directory(self, *_args) -> None:
         initial_directory = (
