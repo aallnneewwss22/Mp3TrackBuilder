@@ -3,9 +3,9 @@ import re
 import sys
 from pathlib import Path
 
-import pytest
-
 from PySide6.QtWidgets import QLineEdit, QPushButton
+
+import pytest
 
 from mp3trackbuilder import directory_shortcuts
 from mp3trackbuilder.distribution import preview_mp3_distribution
