@@ -1,6 +1,9 @@
 import base64
 import re
+import sys
 from pathlib import Path
+
+import pytest
 
 from PySide6.QtWidgets import QLineEdit, QPushButton
 
@@ -10,6 +13,7 @@ from mp3trackbuilder.ui import main_window
 from mp3trackbuilder.ui.main_window import MainWindow
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux symlink behavior")
 def test_linux_shortcut_is_relative_and_not_duplicated(tmp_path, monkeypatch):
     directory = tmp_path / "Album001"
     directory.mkdir()
@@ -24,6 +28,7 @@ def test_linux_shortcut_is_relative_and_not_duplicated(tmp_path, monkeypatch):
     assert shortcut.is_symlink()
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux symlink behavior")
 def test_existing_linux_shortcut_is_never_overwritten(tmp_path, monkeypatch):
     directory = tmp_path / "Album001"
     directory.mkdir()
@@ -65,6 +70,7 @@ def test_windows_shortcut_uses_native_shell_link_without_overwriting(
     assert command[0] == "powershell.exe"
     assert "WScript.Shell" in command[-1]
     assert options["check"] is True
+    assert directory_shortcuts.is_directory_shortcut(directory / "Album001.lnk")
     assert not directory_shortcuts.ensure_directory_shortcut(directory)
     assert len(calls) == 1
 
@@ -127,6 +133,7 @@ def test_restored_existing_input_and_output_paths_create_shortcuts(
     assert created == [input_directory, output_directory]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux symlink behavior")
 def test_output_shortcut_is_ignored_by_distribution_validation(tmp_path):
     source = tmp_path / "source"
     output = tmp_path / "Album001"
@@ -139,6 +146,7 @@ def test_output_shortcut_is_ignored_by_distribution_validation(tmp_path):
     assert result.copied_total == 0
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="Linux symlink behavior")
 def test_output_shortcut_is_ignored_by_cleanup_and_preserved(
     qtbot, monkeypatch, tmp_path
 ):
