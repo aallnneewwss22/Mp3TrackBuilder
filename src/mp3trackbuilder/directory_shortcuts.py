@@ -18,7 +18,7 @@ def ensure_directory_shortcut(directory: Path) -> bool:
     Return True when created and False when one already exists or the directory
     is not available.
     """
-    directory = Path(directory).expanduser()
+    directory = Path(directory).expanduser().resolve()
     if not directory.is_dir():
         return False
 
