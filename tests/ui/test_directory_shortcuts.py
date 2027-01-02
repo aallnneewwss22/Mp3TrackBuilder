@@ -1,3 +1,5 @@
+import base64
+import re
 from pathlib import Path
 
 from PySide6.QtWidgets import QLineEdit, QPushButton
@@ -46,11 +48,16 @@ def test_windows_shortcut_uses_native_shell_link_without_overwriting(
     directory.mkdir()
     calls = []
     monkeypatch.setattr(directory_shortcuts.sys, "platform", "win32")
-    monkeypatch.setattr(
-        directory_shortcuts.subprocess,
-        "run",
-        lambda command, **kwargs: calls.append((command, kwargs)),
-    )
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        encoded_path = re.search(
+            r"FromBase64String\\('([^']+)'\\)", command[-1]
+        ).group(1)
+        shortcut_path = Path(base64.b64decode(encoded_path).decode("utf-8"))
+        shortcut_path.touch()
+
+    monkeypatch.setattr(directory_shortcuts.subprocess, "run", fake_run)
 
     assert directory_shortcuts.ensure_directory_shortcut(directory)
     assert len(calls) == 1
