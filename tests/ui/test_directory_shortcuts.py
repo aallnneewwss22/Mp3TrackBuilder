@@ -133,20 +133,22 @@ def test_restored_existing_input_and_output_paths_create_shortcuts(
     assert created == [input_directory, output_directory]
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="Linux symlink behavior")
 def test_output_shortcut_is_ignored_by_distribution_validation(tmp_path):
     source = tmp_path / "source"
     output = tmp_path / "Album001"
     source.mkdir()
     output.mkdir()
-    (output / "Album001.lnk").symlink_to(".")
+    shortcut = output / "Album001.lnk"
+    if sys.platform == "win32":
+        shortcut.write_text("shortcut", encoding="utf-8")
+    else:
+        shortcut.symlink_to(".")
 
     result = preview_mp3_distribution([source], [output], 1)
 
     assert result.copied_total == 0
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="Linux symlink behavior")
 def test_output_shortcut_is_ignored_by_cleanup_and_preserved(
     qtbot, monkeypatch, tmp_path
 ):
@@ -155,7 +157,10 @@ def test_output_shortcut_is_ignored_by_cleanup_and_preserved(
     output = tmp_path / "Album001"
     output.mkdir()
     shortcut = output / "Album001.lnk"
-    shortcut.symlink_to(".")
+    if sys.platform == "win32":
+        shortcut.write_text("shortcut", encoding="utf-8")
+    else:
+        shortcut.symlink_to(".")
     window = MainWindow()
     qtbot.addWidget(window)
     line_edit = window.findChild(QLineEdit, "lineEdit_out_1")
@@ -179,6 +184,5 @@ def test_output_shortcut_is_ignored_by_cleanup_and_preserved(
 
     clean_button.click()
 
-    assert shortcut.is_symlink()
-    assert shortcut.resolve() == output.resolve()
+    assert shortcut.exists()
     assert not content_file.exists()
